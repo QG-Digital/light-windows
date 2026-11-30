@@ -1,0 +1,113 @@
+[
+  {
+    "grupo": "Apps que vêm com o Windows",
+    "desc": "Marcado sai da ISO. A Store e o instalador de apps ficam, pra você poder baixar de volta qualquer um.",
+    "itens": [
+      { "id": "app:Microsoft.549981C3F5F10", "nome": "Cortana", "desc": "Assistente de voz", "padrao": true },
+      { "id": "app:Microsoft.BingWeather", "nome": "Clima", "desc": "Previsão do tempo do MSN", "padrao": true },
+      { "id": "app:Microsoft.GetHelp", "nome": "Obter Ajuda", "desc": "Suporte da Microsoft", "padrao": true },
+      { "id": "app:Microsoft.Getstarted", "nome": "Dicas", "desc": "Tutorial do Windows", "padrao": true },
+      { "id": "app:Microsoft.Microsoft3DViewer", "nome": "Visualizador 3D", "desc": "Abre modelos 3D", "padrao": true },
+      { "id": "app:Microsoft.MicrosoftOfficeHub", "nome": "Office", "desc": "Atalho de propaganda do Microsoft 365", "padrao": true },
+      { "id": "app:Microsoft.MicrosoftSolitaireCollection", "nome": "Paciência", "desc": "Jogos de cartas com anúncio", "padrao": true },
+      { "id": "app:Microsoft.MicrosoftStickyNotes", "nome": "Notas Autoadesivas", "desc": "Post-its na tela", "padrao": true },
+      { "id": "app:Microsoft.MixedReality.Portal", "nome": "Realidade Misturada", "desc": "Portal de óculos VR", "padrao": true },
+      { "id": "app:Microsoft.MSPaint", "nome": "Paint 3D", "desc": "O Paint clássico continua", "padrao": true },
+      { "id": "app:Microsoft.Office.OneNote", "nome": "OneNote", "desc": "Caderno do Office", "padrao": true },
+      { "id": "app:Microsoft.People", "nome": "Pessoas", "desc": "Agenda de contatos", "padrao": true },
+      { "id": "app:Microsoft.SkypeApp", "nome": "Skype", "desc": "Chamadas Skype", "padrao": true },
+      { "id": "app:Microsoft.Wallet", "nome": "Carteira", "desc": "Microsoft Pay", "padrao": true },
+      { "id": "app:microsoft.windowscommunicationsapps", "nome": "Email e Calendário", "desc": "Cliente de email nativo", "padrao": true },
+      { "id": "app:Microsoft.WindowsAlarms", "nome": "Alarmes e Relógio", "desc": "Também é o cronômetro", "padrao": true },
+      { "id": "app:Microsoft.WindowsCamera", "nome": "Câmera", "desc": "App da webcam", "padrao": true },
+      { "id": "app:Microsoft.WindowsFeedbackHub", "nome": "Hub de Feedback", "desc": "Mandar feedback pra Microsoft", "padrao": true },
+      { "id": "app:Microsoft.WindowsMaps", "nome": "Mapas", "desc": "Mapas offline", "padrao": true },
+      { "id": "app:Microsoft.WindowsSoundRecorder", "nome": "Gravador de Voz", "desc": "Grava o microfone", "padrao": true },
+      { "id": "app:Microsoft.XboxApp", "nome": "Xbox (antigo)", "desc": "Companion antigo do Xbox", "padrao": true },
+      { "id": "app:Microsoft.XboxGameOverlay", "nome": "Xbox Game Overlay", "desc": "Sobreposição em jogos", "padrao": true },
+      { "id": "app:Microsoft.XboxGamingOverlay", "nome": "Xbox Game Bar", "desc": "Win+G e gravação de jogos", "padrao": true },
+      { "id": "app:Microsoft.XboxSpeechToTextOverlay", "nome": "Xbox Fala para Texto", "desc": "Legenda de voz no Game Bar", "padrao": true },
+      { "id": "app:Microsoft.YourPhone", "nome": "Seu Telefone", "desc": "Integração com o celular", "padrao": true },
+      { "id": "app:Microsoft.ZuneMusic", "nome": "Groove Música", "desc": "Player de música", "padrao": true },
+      { "id": "app:Microsoft.ZuneVideo", "nome": "Filmes e TV", "desc": "Player de vídeo", "padrao": true },
+      { "id": "app:Microsoft.WindowsCalculator", "nome": "Calculadora", "desc": "Recomendado manter", "padrao": false },
+      { "id": "app:Microsoft.Windows.Photos", "nome": "Fotos", "desc": "Visualizador de imagens padrão", "padrao": false },
+      { "id": "app:Microsoft.ScreenSketch", "nome": "Captura e Esboço", "desc": "Print com Win+Shift+S", "padrao": false },
+      { "id": "app:Microsoft.WindowsStore", "nome": "Microsoft Store", "desc": "Difícil de reinstalar depois", "padrao": false },
+      { "id": "app:Microsoft.DesktopAppInstaller", "nome": "Instalador de Apps (winget)", "desc": "O Light Studio usa", "padrao": false }
+    ]
+  },
+  {
+    "grupo": "Recursos do sistema",
+    "desc": "Partes antigas ou pouco usadas do Windows.",
+    "itens": [
+      { "id": "cap:Browser.InternetExplorer*", "nome": "Internet Explorer", "desc": "Navegador antigo", "padrao": true },
+      { "id": "cap:Media.WindowsMediaPlayer*", "nome": "Windows Media Player", "desc": "Player antigo", "padrao": true },
+      { "id": "cap:Microsoft.Windows.WordPad*", "nome": "WordPad", "desc": "Editor de texto antigo", "padrao": true },
+      { "id": "cap:Hello.Face*", "nome": "Reconhecimento facial", "desc": "Windows Hello com câmera", "padrao": true },
+      { "id": "cap:MathRecognizer*", "nome": "Reconhecedor de fórmulas", "desc": "Escrita de matemática à mão", "padrao": true },
+      { "id": "cap:Print.Fax.Scan*", "nome": "Fax e Scanner", "desc": "Fax e digitalização do Windows", "padrao": true },
+      { "id": "cap:App.StepsRecorder*", "nome": "Gravador de Passos", "desc": "Grava cliques pra suporte", "padrao": true },
+      { "id": "cap:App.Support.QuickAssist*", "nome": "Assistência Rápida", "desc": "Acesso remoto da Microsoft", "padrao": true },
+      { "id": "cap:Language.Handwriting*", "nome": "Escrita à mão", "desc": "Reconhecimento de caneta", "padrao": true },
+      { "id": "cap:Language.Speech*", "nome": "Reconhecimento de voz", "desc": "Ditado por voz", "padrao": true },
+      { "id": "cap:Language.TextToSpeech*", "nome": "Narrador (vozes)", "desc": "Leitura de tela em voz alta", "padrao": true },
+      { "id": "cap:Microsoft.Windows.PowerShell.ISE*", "nome": "PowerShell ISE", "desc": "Editor antigo de scripts", "padrao": true },
+      { "id": "feat:WorkFolders-Client", "nome": "Pastas de Trabalho", "desc": "Sincronização corporativa", "padrao": true },
+      { "id": "feat:Printing-XPSServices-Features", "nome": "Impressora XPS", "desc": "Impressora virtual XPS", "padrao": true }
+    ]
+  },
+  {
+    "grupo": "Serviços em segundo plano",
+    "desc": "Marcado fica desligado. Menos coisa rodando escondida.",
+    "itens": [
+      { "id": "svc:DiagTrack", "nome": "Telemetria (DiagTrack)", "desc": "Envio de dados de uso", "padrao": true },
+      { "id": "svc:dmwappushservice", "nome": "Push de dados (WAP)", "desc": "Complemento da telemetria", "padrao": true },
+      { "id": "svc:SysMain", "nome": "SysMain (Superfetch)", "desc": "Pré-carrega apps; pesa no HD", "padrao": true },
+      { "id": "svc:WSearch", "nome": "Indexador de pesquisa", "desc": "A busca continua, só sem índice", "padrao": true },
+      { "id": "svc:MapsBroker", "nome": "Mapas baixados", "desc": "Atualiza mapas offline", "padrao": true },
+      { "id": "svc:RetailDemo", "nome": "Modo demonstração", "desc": "Modo de loja", "padrao": true },
+      { "id": "svc:Fax", "nome": "Fax", "desc": "Serviço de fax", "padrao": true },
+      { "id": "svc:WerSvc", "nome": "Relatório de erros", "desc": "Envia travamentos pra Microsoft", "padrao": true },
+      { "id": "svc:lfsvc", "nome": "Localização", "desc": "GPS e localização do Windows", "padrao": true }
+    ]
+  },
+  {
+    "grupo": "Privacidade e propaganda",
+    "desc": "Menos coleta de dados e nada de app sugerido.",
+    "itens": [
+      { "id": "tw:cortana", "nome": "Cortana bloqueada", "desc": "Mesmo que volte numa atualização", "padrao": true },
+      { "id": "tw:bing", "nome": "Busca sem Bing", "desc": "A pesquisa do Iniciar procura só no PC", "padrao": true },
+      { "id": "tw:telemetria", "nome": "Telemetria no mínimo", "desc": "Também desliga o ID de propaganda", "padrao": true },
+      { "id": "tw:propaganda", "nome": "Sem apps sugeridos", "desc": "Nada de Candy Crush se instalando sozinho", "padrao": true }
+    ]
+  },
+  {
+    "grupo": "Visual e barra de tarefas",
+    "desc": "Mais limpo e mais leve de desenhar na tela.",
+    "itens": [
+      { "id": "tw:noticias", "nome": "Sem Notícias e Interesses", "desc": "Some o clima/notícias da barra", "padrao": true },
+      { "id": "tw:meetnow", "nome": "Sem Reunir Agora", "desc": "Ícone do Skype na bandeja", "padrao": true },
+      { "id": "tw:barra", "nome": "Barra de tarefas limpa", "desc": "Busca vira ícone, sem botão Cortana e Visão de Tarefas", "padrao": true },
+      { "id": "tw:extensoes", "nome": "Mostrar extensões", "desc": ".exe, .pdf, .zip visíveis", "padrao": true },
+      { "id": "tw:escuro", "nome": "Tema escuro", "desc": "Windows e apps no escuro", "padrao": true },
+      { "id": "tw:transparencia", "nome": "Sem transparência e animações", "desc": "Janelas abrem na hora", "padrao": true },
+      { "id": "tw:wallpaper", "nome": "Papel de parede Light Windows", "desc": "Também na tela de bloqueio", "padrao": true }
+    ]
+  },
+  {
+    "grupo": "Sistema",
+    "desc": "Espaço em disco, atualizações e desempenho.",
+    "itens": [
+      { "id": "tw:onedrive", "nome": "Sem OneDrive", "desc": "Não instala no primeiro login", "padrao": true },
+      { "id": "tw:update", "nome": "Atualização automática desligada", "desc": "Você atualiza quando quiser", "padrao": true },
+      { "id": "tw:edge", "nome": "Edge quieto", "desc": "Não roda em segundo plano nem abre sozinho", "padrao": true },
+      { "id": "tw:gamedvr", "nome": "Sem Game DVR", "desc": "Gravação escondida que pesa nos jogos", "padrao": true },
+      { "id": "tw:reservado", "nome": "Sem armazenamento reservado", "desc": "Libera uns 7 GB no C:", "padrao": true },
+      { "id": "tw:hibernacao", "nome": "Sem hibernação", "desc": "Libera o tamanho da sua RAM no C:", "padrao": true },
+      { "id": "tw:desempenho", "nome": "Energia em Alto Desempenho", "desc": "Melhor pra PC de mesa e jogos", "padrao": true },
+      { "id": "tw:winsxs", "nome": "Limpar backups de atualização", "desc": "Deixa a ISO e o C: bem menores", "padrao": true },
+      { "id": "tw:esd", "nome": "Compressão máxima", "desc": "ISO menor; a construção demora mais", "padrao": true }
+    ]
+  }
+]

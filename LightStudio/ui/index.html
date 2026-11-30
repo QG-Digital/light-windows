@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Light Studio</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- Lateral: logo que é a própria barra de progresso -->
+  <aside class="rail">
+    <div class="marca" aria-label="Progresso">
+      <div class="amanhecer" id="amanhecer"></div>
+      <div class="janela" id="janela">
+        <span data-q="0"></span><span data-q="1"></span><span data-q="2"></span><span data-q="3"></span>
+      </div>
+      <div class="marca-nome">
+        <strong>Light Studio</strong>
+        <span id="modoNome">prepara seu Windows novo</span>
+      </div>
+    </div>
+
+    <nav class="passos" id="passos" aria-label="Etapas"></nav>
+
+    <div class="rail-pe">
+      <div class="pc" id="pcInfo"></div>
+      <p class="credito">Desenvolvido por Felipe Indejejczak</p>
+    </div>
+  </aside>
+
+  <!-- Conteúdo -->
+  <main class="palco" id="palco" tabindex="-1">
+    <div class="carregando" role="status">
+      <h1>Lendo o seu PC</h1>
+      <p>HDs, memória e o que já está instalado. Leva só alguns segundos.</p>
+      <div class="trilho"><div class="indeterminado"></div></div>
+    </div>
+  </main>
+
+  <!-- Resumo vivo -->
+  <aside class="resumo" id="resumo" aria-live="polite"></aside>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

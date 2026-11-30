@@ -1,0 +1,20 @@
+# gerados
+*.iso
+saida/
+trabalho_iso/
+iso_original/
+LightStudio/.venv/
+LightStudio/build/
+LightStudio/dist/
+LightStudio/*.spec
+LightStudio/*.log
+LightStudio/*.ok
+__pycache__/
+# pessoal
+iso_final/meu_pc.json
+backup/
+# binários de terceiros (baixados/gerados na hora)
+iso_final/payload_base/lively/
+iso_final/payload_base/visual/spwizimg.dll
+publicar.cmd
+publicar_log.txt
