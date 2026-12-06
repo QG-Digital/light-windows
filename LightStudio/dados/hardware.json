@@ -1,0 +1,182 @@
+{
+ "atualizado": "2026-12",
+ "cpus": [
+  {
+   "regex": "Ryzen\\s*9\\s*(7|8|9)\\d{3}",
+   "pontos": 40,
+   "nota": "Ryzen 9 recente"
+  },
+  {
+   "regex": "Ryzen\\s*7\\s*(7|8|9)\\d{3}",
+   "pontos": 38,
+   "nota": "Ryzen 7 recente"
+  },
+  {
+   "regex": "Ryzen\\s*5\\s*(7|8|9)\\d{3}",
+   "pontos": 35,
+   "nota": "Ryzen 5 recente"
+  },
+  {
+   "regex": "Ryzen\\s*9\\s*5\\d{3}",
+   "pontos": 37,
+   "nota": "Ryzen 9 5000"
+  },
+  {
+   "regex": "Ryzen\\s*7\\s*5\\d{3}",
+   "pontos": 34,
+   "nota": "Ryzen 7 5000"
+  },
+  {
+   "regex": "Ryzen\\s*5\\s*5\\d{3}",
+   "pontos": 31,
+   "nota": "Ryzen 5 5000"
+  },
+  {
+   "regex": "Ryzen\\s*3\\s*5\\d{3}",
+   "pontos": 24,
+   "nota": "Ryzen 3 5000"
+  },
+  {
+   "regex": "Ryzen\\s*[79]\\s*3\\d{3}",
+   "pontos": 30,
+   "nota": "Ryzen 7/9 3000"
+  },
+  {
+   "regex": "Ryzen\\s*5\\s*3\\d{3}",
+   "pontos": 26,
+   "nota": "Ryzen 5 3000"
+  },
+  {
+   "regex": "Ryzen\\s*3\\s*3\\d{3}",
+   "pontos": 19,
+   "nota": "Ryzen 3 3000"
+  },
+  {
+   "regex": "Ryzen\\s*[79]\\s*2\\d{3}",
+   "pontos": 24,
+   "nota": "Ryzen 2000"
+  },
+  {
+   "regex": "Ryzen\\s*5\\s*2\\d{3}",
+   "pontos": 21,
+   "nota": "Ryzen 5 2000"
+  },
+  {
+   "regex": "Ryzen\\s*3\\s*2\\d{3}",
+   "pontos": 15,
+   "nota": "Ryzen 3 2000 (APU)"
+  },
+  {
+   "regex": "Ryzen\\s*[79]\\s*1\\d{3}",
+   "pontos": 21,
+   "nota": "Ryzen 1ª geração"
+  },
+  {
+   "regex": "Ryzen\\s*[35]\\s*1\\d{3}",
+   "pontos": 16,
+   "nota": "Ryzen 1ª geração"
+  },
+  {
+   "regex": "Ryzen\\s*\\d\\s*4\\d{3}",
+   "pontos": 25,
+   "nota": "Ryzen 4000 (notebook)"
+  },
+  {
+   "regex": "Ryzen\\s*\\d\\s*6\\d{3}",
+   "pontos": 30,
+   "nota": "Ryzen 6000 (notebook)"
+  },
+  {
+   "regex": "Athlon|A[4-9]-\\d{4}|A1[02]-\\d{4}|FX-|Phenom",
+   "pontos": 7,
+   "nota": "AMD antigo"
+  },
+  {
+   "regex": "Core\\(TM\\)\\s*Ultra",
+   "pontos": 38,
+   "nota": "Intel Core Ultra"
+  },
+  {
+   "regex": "Celeron|Pentium|Atom|Core\\(TM\\)2|Core 2",
+   "pontos": 5,
+   "nota": "Intel de entrada / antigo"
+  },
+  {
+   "regex": "Xeon.*E5-26\\d\\d\\s*v[34]",
+   "pontos": 22,
+   "nota": "Xeon de servidor (muitos núcleos, clock baixo)"
+  },
+  {
+   "regex": "Xeon",
+   "pontos": 16,
+   "nota": "Xeon"
+  }
+ ],
+ "gpus": [
+  {
+   "regex": "RTX\\s*50\\d0|RX\\s*9\\d{3}",
+   "pontos": 20,
+   "nota": "Placa atual topo"
+  },
+  {
+   "regex": "RTX\\s*40\\d0|RX\\s*7\\d{3}",
+   "pontos": 19,
+   "nota": "Placa atual"
+  },
+  {
+   "regex": "RTX\\s*30\\d0|RX\\s*6\\d{3}",
+   "pontos": 17,
+   "nota": "Muito boa"
+  },
+  {
+   "regex": "RTX\\s*20\\d0|GTX\\s*16\\d0|RX\\s*5[67]\\d{2}",
+   "pontos": 14,
+   "nota": "Boa"
+  },
+  {
+   "regex": "GTX\\s*10[78]0|RX\\s*(580|590|Vega)",
+   "pontos": 12,
+   "nota": "Ainda roda bem"
+  },
+  {
+   "regex": "GTX\\s*10[56]0|RX\\s*(470|480|570)",
+   "pontos": 10,
+   "nota": "Entrada"
+  },
+  {
+   "regex": "GTX\\s*9\\d0|RX\\s*(460|550|560)|GT\\s*1030",
+   "pontos": 7,
+   "nota": "Antiga"
+  },
+  {
+   "regex": "GTX\\s*[67]\\d0|GT\\s*[67]\\d0|HD\\s*[5-7]\\d{3}|R[579]\\s",
+   "pontos": 4,
+   "nota": "Bem antiga"
+  },
+  {
+   "regex": "Arc\\s*[AB]\\d{3}",
+   "pontos": 15,
+   "nota": "Intel Arc"
+  },
+  {
+   "regex": "Radeon\\(TM\\)\\s*Graphics|Vega\\s*\\d+\\s*Graphics|680M|780M",
+   "pontos": 8,
+   "nota": "Integrada AMD boa"
+  },
+  {
+   "regex": "Iris\\s*Xe|UHD Graphics\\s*7\\d0",
+   "pontos": 6,
+   "nota": "Integrada Intel recente"
+  },
+  {
+   "regex": "Intel.*(UHD|HD) Graphics",
+   "pontos": 3,
+   "nota": "Integrada Intel"
+  },
+  {
+   "regex": "Microsoft Basic Display|VirtualBox|VMware",
+   "pontos": 1,
+   "nota": "Sem driver de vídeo / máquina virtual"
+  }
+ ]
+}

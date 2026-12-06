@@ -3,3 +3,4 @@ pyyaml>=6.0
 pyzipper>=0.3.6
 pyinstaller>=6.10
 pefile>=2023.2.7
+pycdlib>=1.14

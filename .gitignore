@@ -3,18 +3,17 @@
 saida/
 trabalho_iso/
 iso_original/
+instaladores/
+vm/
+vm_log.txt
+_to_delete/
 LightStudio/.venv/
 LightStudio/build/
 LightStudio/dist/
 LightStudio/*.spec
 LightStudio/*.log
 LightStudio/*.ok
+LightStudio/teste_relatorio.txt
 __pycache__/
-# pessoal
-iso_final/meu_pc.json
-backup/
-# binários de terceiros (baixados/gerados na hora)
-iso_final/payload_base/lively/
+# binário da Microsoft (gerado na hora a partir da SUA ISO, nunca vai pro repositório)
 iso_final/payload_base/visual/spwizimg.dll
-publicar.cmd
-publicar_log.txt

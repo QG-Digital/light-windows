@@ -1,6 +1,9 @@
-"""Light Studio - ponto de entrada.
+"""Light Studio v2 - ponto de entrada.
 
-Desenvolvido por Felipe Indejejczak.
+LightStudio.exe          -> painel do Windows (estilo Winhance)
+LightStudio Creator.exe  -> compilador da ISO
+python main.py --construir config.json  -> gera a ISO sem janela
+Feito pela QG.Digital - desenvolvido por Felipe Indejejczak (MIT)
 """
 from lightstudio.app import main
 

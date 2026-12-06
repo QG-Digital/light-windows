@@ -1,12 +1,17 @@
-"""Light Studio - ponte entre a interface (HTML) e o sistema.
+"""Light Studio v2 - ponte entre a interface (HTML) e o sistema.
 
-Dois modos:
-  * preparar  - no PC atual: escolhe leveza, programas e backup, e gera a ISO;
-  * restaurar - no Windows novo: reinstala os programas e devolve o backup.
+Um código, dois programas:
+  * LightStudio Creator.exe - no PC atual: nota do PC, leveza (Lite / Recomendado / Light), programas,
+    backup em outro HD e o compilador da ISO a partir da ISO original da Microsoft.
+  * LightStudio.exe - dentro do Windows novo: painel estilo Winhance (instalar/desinstalar programas por
+    categoria com pasta global, ajustes que dá pra desfazer, discos desativados, PATH, ferramentas,
+    restaurar o backup).
+Feito pela QG.Digital - desenvolvido por Felipe Indejejczak - open source (MIT)
 """
 from __future__ import annotations
 
 import datetime
+import glob
 import json
 import os
 import queue
@@ -19,10 +24,11 @@ import time
 import traceback
 import uuid
 
-from . import backup, instalador, sistema
+from . import backup, doacao, hardware, instalador, painel, sistema, unattend
 
-VERSAO = "1.0.0"
+VERSAO = "2.0.0"
 AUTOR = "Felipe Indejejczak"
+EMPRESA = "QG.Digital"
 
 if getattr(sys, "frozen", False):          # .exe do PyInstaller
     BASE = sys._MEIPASS                     # type: ignore[attr-defined]
@@ -33,6 +39,7 @@ else:
 
 DADOS = os.path.join(BASE, "dados")
 UI = os.path.join(BASE, "ui")
+VISUAL = os.path.join(BASE, "visual")
 ENGINE = os.path.join(BASE, "engine", "build_iso.ps1")
 LIGHT_DIR = r"C:\LightWindows"
 MANIFESTO_ISO = os.path.join(LIGHT_DIR, "manifesto.json")
@@ -49,10 +56,17 @@ def pasta_config() -> str:
     return p
 
 
+def qual_app() -> str:
+    if os.environ.get("LIGHTSTUDIO_APP"):
+        return os.environ["LIGHTSTUDIO_APP"]
+    nome = os.path.basename(sys.executable if getattr(sys, "frozen", False) else sys.argv[0]).lower()
+    if "creator" in nome or "--creator" in sys.argv:
+        return "creator"
+    return "painel"
+
+
 class Api:
-    # IMPORTANTE: tudo que não é função pra interface começa com "_".
-    # O pywebview varre os atributos públicos deste objeto; um atributo público com a janela
-    # dentro faz ele varrer o WinForms inteiro e travar a abertura ("Não respondendo").
+    # IMPORTANTE: tudo que não é função pra interface começa com "_" (o pywebview varre os atributos públicos).
     def __init__(self):
         self._window = None
         self._fila: queue.Queue = queue.Queue()
@@ -62,14 +76,10 @@ class Api:
         self._itens_backup: list[dict] = []
         self._ocupado = False
         self._cancelar = False
+        self._app = qual_app()
 
     # ------------------------------------------------------------ util
     def _ev(self, tipo: str, **dados):
-        """Enfileira um evento pra interface. A tela busca a fila sozinha (eventos()), a cada ~0,3 s.
-
-        Não chamamos window.evaluate_js daqui: chamado de várias threads ao mesmo tempo, ele trava o
-        WebView no Windows. Com a fila, só a própria tela conversa com o Python.
-        """
         self._fila.put({"tipo": tipo, **dados})
 
     def eventos(self):
@@ -81,10 +91,11 @@ class Api:
             pass
         return saida
 
-    def _thread(self, alvo, *args):
-        if self._ocupado:
-            return {"ok": False, "erro": "Já tem uma tarefa rodando."}
-        self._ocupado, self._cancelar = True, False
+    def _thread(self, alvo, *args, exclusivo=True):
+        if exclusivo and self._ocupado:
+            return {"ok": False, "erro": "Já tem uma tarefa rodando. Espere ela terminar."}
+        if exclusivo:
+            self._ocupado, self._cancelar = True, False
 
         def rodar():
             try:
@@ -93,45 +104,103 @@ class Api:
                 traceback.print_exc()
                 self._ev("erro", mensagem=str(e))
             finally:
-                self._ocupado = False
+                if exclusivo:
+                    self._ocupado = False
         threading.Thread(target=rodar, daemon=True).start()
         return {"ok": True}
 
-    # ------------------------------------------------------------ início
-    def iniciar(self):
-        """Só o que é instantâneo. O resto (ISOs, programas, backup) vem depois por eventos."""
-        modo = "restaurar" if os.path.exists(MANIFESTO_ISO) and not os.path.exists(
-            os.path.join(LIGHT_DIR, "restaurado.flag")) else "preparar"
-        if os.environ.get("LIGHTSTUDIO_MODO"):
-            modo = os.environ["LIGHTSTUDIO_MODO"]
-        salvo = {}
+    def cancelar(self):
+        self._cancelar = True
+        return True
+
+    def _salvo(self):
         try:
             with open(os.path.join(pasta_config(), "escolhas.json"), encoding="utf-8") as f:
-                salvo = json.load(f)
+                return json.load(f)
+        except (OSError, ValueError):
+            return {}
+
+    # ------------------------------------------------------------ início
+    def iniciar(self):
+        discos = sistema.discos()
+        outros = sorted([d for d in discos if not d["sistema"]], key=lambda d: -d["livreGB"])
+        ja_tem = [d for d in outros if os.path.isdir(d["letra"] + "\\Programas")]   # ex.: A:\Programas já existe
+        base_padrao = ((ja_tem or outros)[0]["letra"] + "\\Programas") if outros else "C:\\Programas"
+        iso_info = None
+        try:
+            with open(os.path.join(LIGHT_DIR, "iso_info.json"), encoding="utf-8-sig") as f:
+                iso_info = json.load(f)
         except (OSError, ValueError):
             pass
-        manifesto = self._carregar_manifesto() if modo == "restaurar" else None
-        isos = [salvo["iso"]] if salvo.get("iso") and os.path.isfile(salvo["iso"]) else []
+        manifesto = self._carregar_manifesto() if self._app == "painel" else None
+        locais = [p for p in (os.path.join(LIGHT_DIR, "pacotes"),
+                              *[d["letra"] + "\\Instaladores" for d in discos],
+                              # pasta "instaladores" ao lado do projeto ou do EXE
+                              os.path.join(os.path.dirname(BASE), "instaladores"),
+                              os.path.join(os.path.dirname(sys.executable), "instaladores")) if os.path.isdir(p)]
         return {
-            "versao": VERSAO, "autor": AUTOR, "modo": modo, "pc": sistema.nome_pc(), "admin": sistema.eh_admin(),
-            "ram": sistema.ram_gb(), "discos": sistema.discos(), "leveza": self._leveza, "catalogo": self._catalogo,
-            "salvo": salvo, "manifesto": manifesto, "empacotado": bool(getattr(sys, "frozen", False)), "isos": isos,
+            "app": self._app, "versao": VERSAO, "autor": AUTOR, "empresa": EMPRESA,
+            "links": {"qg": doacao.LINK_QG, "github": doacao.LINK_GITHUB},
+            "pc": sistema.nome_pc(), "admin": sistema.eh_admin(), "ram": sistema.ram_gb(), "discos": discos,
+            "leveza": self._leveza, "catalogo": self._catalogo, "salvo": self._salvo(),
+            "basePadrao": base_padrao, "locaisPadrao": locais, "manifesto": manifesto, "isoInfo": iso_info,
+            "restaurado": os.path.exists(os.path.join(LIGHT_DIR, "restaurado.flag")),
+            "autoFeito": os.path.exists(os.path.join(LIGHT_DIR, "auto_instalado.flag")),
+            "empacotado": bool(getattr(sys, "frozen", False)),
+            "ferramentas": {k: v[0] for k, v in painel.FERRAMENTAS.items()},
         }
 
+    def salvar_escolhas(self, escolhas: dict):
+        atual = self._salvo()
+        atual.update(escolhas or {})
+        with open(os.path.join(pasta_config(), "escolhas.json"), "w", encoding="utf-8") as f:
+            json.dump(atual, f, ensure_ascii=False, indent=1)
+        return True
+
+    def hardware(self):
+        def tarefa():
+            hw = hardware.ler()
+            self._ev("hw", hw=hw, nota=hardware.nota(hw, os.path.join(DADOS, "hardware.json")))
+        threading.Thread(target=tarefa, daemon=True).start()
+        return True
+
+    # ------------------------------------------------------------ diálogos
+    def escolher_pasta(self, inicial: str = ""):
+        import webview
+        r = self._window.create_file_dialog(webview.FOLDER_DIALOG, directory=inicial or "")
+        return r[0] if r else None
+
+    def escolher_arquivo(self, tipos: str = "Imagem ISO (*.iso)"):
+        import webview
+        r = self._window.create_file_dialog(webview.OPEN_DIALOG, file_types=(tipos, "Todos (*.*)"))
+        return r[0] if r else None
+
+    def salvar_como(self, nome: str = "LightWindows.iso"):
+        import webview
+        r = self._window.create_file_dialog(webview.SAVE_DIALOG, save_filename=nome)
+        return (r[0] if isinstance(r, (list, tuple)) else r) if r else None
+
+    def abrir(self, alvo: str):
+        if alvo.startswith("http"):
+            import webbrowser
+            webbrowser.open(alvo)
+        elif os.name == "nt":
+            os.startfile(alvo)  # type: ignore[attr-defined]
+        return True
+
+    # ------------------------------------------------------------ CREATOR: escaneamento
     def procurar_isos(self):
-        """Chamado quando a pessoa abre a etapa Construir."""
         threading.Thread(target=lambda: self._ev("isos", lista=self._achar_isos()), daemon=True).start()
         return True
 
-    def _achar_isos(self, ja=None):
-        """Procura ISOs do Windows nas pastas do usuário e até 3 níveis dentro de cada HD (máx. ~4 s por HD)."""
-        achadas = list(ja or [])
+    def _achar_isos(self):
+        achadas = []
         pular = {"windows", "program files", "program files (x86)", "programdata", "$recycle.bin",
                  "system volume information", "appdata", "node_modules", ".git", "steamapps", "riot games"}
 
         def ok(c):
             n = os.path.basename(c).lower()
-            return n.endswith(".iso") and ("win" in n or "light" in n) and c not in achadas
+            return n.endswith(".iso") and "win" in n and "light" not in n and c not in achadas
 
         for _, _, pasta in sistema.pastas_usuario():
             try:
@@ -139,10 +208,8 @@ class Api:
             except OSError:
                 pass
         for d in sistema.discos():
-            if d["sistema"]:
-                continue   # o C: já foi coberto pelas pastas do usuário
             t0, fila = time.time(), [(d["letra"] + "\\", 0)]
-            while fila and time.time() - t0 < 2:
+            while fila and time.time() - t0 < 3:
                 pasta, nivel = fila.pop(0)
                 try:
                     with os.scandir(pasta) as it:
@@ -153,39 +220,16 @@ class Api:
                                 fila.append((e.path, nivel + 1))
                 except OSError:
                     pass
-        return achadas[:8]
+        return [{"caminho": a, "gb": round(os.path.getsize(a) / 1e9, 2)} for a in achadas[:10]]
 
-    def salvar_escolhas(self, escolhas: dict):
-        with open(os.path.join(pasta_config(), "escolhas.json"), "w", encoding="utf-8") as f:
-            json.dump(escolhas, f, ensure_ascii=False, indent=1)
-        return True
-
-    # ------------------------------------------------------------ diálogos
-    def escolher_pasta(self, inicial: str = ""):
-        import webview
-        r = self._window.create_file_dialog(webview.FOLDER_DIALOG, directory=inicial or "")
-        return r[0] if r else None
-
-    def escolher_arquivo(self, tipos: str = "Instaladores (*.exe;*.msi)"):
-        import webview
-        r = self._window.create_file_dialog(webview.OPEN_DIALOG, file_types=(tipos, "Todos (*.*)"))
-        return r[0] if r else None
-
-    def abrir(self, alvo: str):
-        if alvo.startswith("http"):
-            import webbrowser
-            webbrowser.open(alvo)
-        elif sistema.WINDOWS:
-            os.startfile(alvo)  # type: ignore[attr-defined]
-        return True
-
-    # ------------------------------------------------------------ escaneamento
     def escanear_programas(self):
         self._programas = sistema.programas_instalados()
-        cat = self._catalogo["itens"]
         detectados, usados = {}, set()
-        for c in cat:
-            rx = re.compile(c.get("detect", "^$"), re.I)
+        for c in self._catalogo["itens"]:
+            try:
+                rx = re.compile(c.get("detect") or "^$", re.I)
+            except re.error:
+                continue
             for p in self._programas:
                 if rx.search(p["nome"]):
                     detectados[c["id"]] = p["nome"]
@@ -195,7 +239,6 @@ class Api:
         return {"detectados": detectados, "outros": outros, "total": len(self._programas)}
 
     def escanear_bibliotecas(self):
-        """Roda em paralelo com o resto: chama pip/npm, que podem levar alguns segundos."""
         def tarefa():
             try:
                 self._ev("libs", **sistema.bibliotecas())
@@ -204,35 +247,31 @@ class Api:
         threading.Thread(target=tarefa, daemon=True).start()
         return True
 
-    def procurar_pacote(self, palavra: str):
-        return backup.procurar_instalador(palavra)
-
     def escanear_backup(self):
         def tarefa():
             if not self._programas:
                 self._programas = sistema.programas_instalados()
-            self._ev("backup_status", texto="Procurando saves, mods e pastas...")
+            self._ev("backup_status", texto="Procurando projetos, saves, mods e pastas...")
             itens = backup.descobrir(self._programas, pasta_config())
             self._itens_backup = itens
             self._ev("backup_itens", itens=itens)
             for it in itens:
                 if self._cancelar:
                     return
-                total = sum(abs(backup.tamanho(c)) for c in it["caminhos"])
-                aprox = any(backup.tamanho(c, 0.01) < 0 for c in it["caminhos"][:1]) if total > 5e9 else False
-                self._ev("backup_tamanho", id=it["id"], bytes=total, aprox=aprox)
+                total = sum(abs(backup.tamanho(c, 8)) for c in it["caminhos"])
+                self._ev("backup_tamanho", id=it["id"], bytes=total)
             self._ev("backup_status", texto="")
         return self._thread(tarefa)
 
     def tamanho_de(self, caminho: str):
         return abs(backup.tamanho(caminho, 30))
 
-    # ------------------------------------------------------------ construção
+    # ------------------------------------------------------------ CREATOR: construção
     def construir(self, cfg: dict):
         return self._thread(self._construir, cfg)
 
     def _construir(self, cfg: dict):
-        etapas = ["Backup", "Drivers", "Pacote do Light Studio", "Windows leve", "ISO pronta"]
+        etapas = ["Backup", "Pacote do Light Studio", "Windows leve", "ISO pronta"]
 
         def passo(i, texto, frac=None):
             self._ev("build", etapa=i, etapas=etapas, texto=texto, frac=frac)
@@ -240,71 +279,112 @@ class Api:
         def log(t):
             self._ev("log", texto=t)
 
-        trab = cfg["trabalho"]
+        modo = cfg.get("modo", "compilador")
+        trab = cfg.get("trabalho") or os.path.join(os.path.dirname(cfg["saida"]), "trabalho_iso")
+        os.makedirs(trab, exist_ok=True)
         payload = os.path.join(trab, "payload")
         if os.path.isdir(payload):
             shutil.rmtree(payload, ignore_errors=True)
         os.makedirs(payload, exist_ok=True)
-        bid = uuid.uuid4().hex[:8]
+        bid = datetime.datetime.now().strftime("%Y%m%d_%H%M")
 
-        # 1. backup
-        sel = [i for i in self._itens_backup if i["id"] in set(cfg["backup"]["itens"]) and i.get("especial") != "drivers"]
-        extras = [{"id": f"extra_{n}", "nome": os.path.basename(p.rstrip("\\")) or p, "grupo": "Pastas extras",
-                   "caminhos": [p], "sensivel": False} for n, p in enumerate(cfg["backup"].get("extras", []))]
-        sel += extras
-        if cfg["backup"]["destino"] == "iso":
-            pasta_bkp = os.path.join(payload, "backup")
-            local_bkp = {"tipo": "iso", "pasta": os.path.join(LIGHT_DIR, "backup")}
+        # 1. backup (só no compilador: a ISO pronta não leva nada deste PC)
+        registros, local_bkp, pasta_drivers = [], {"tipo": "nenhum"}, None
+        if modo == "compilador":
+            b = cfg.get("backup") or {}
+            sel = [i for i in self._itens_backup if i["id"] in set(b.get("itens", [])) and i.get("especial") != "drivers"]
+            sel += [{"id": f"extra_{n}", "nome": os.path.basename(p.rstrip("\\")) or p, "grupo": "Pastas extras",
+                     "caminhos": [p], "sensivel": False} for n, p in enumerate(b.get("extras", []))]
+            if sel and b.get("hd"):
+                pasta_bkp = os.path.join(b["hd"].rstrip("\\") + "\\", "LightBackup", bid)
+                local_bkp = {"tipo": "hd", "pasta": pasta_bkp, "id": bid}
+                passo(0, f"Salvando {len(sel)} itens em {pasta_bkp}")
+                registros = backup.fazer_backup(sel, pasta_bkp, b.get("senha") or None,
+                                                lambda t, n, tot: (passo(0, t, n / tot), log(t)))
+            if "drivers" in set(b.get("itens", [])):
+                pasta_drivers = os.path.join(trab, "drivers")
         else:
-            pasta_bkp = os.path.join(cfg["backup"]["hd"] + "\\", "LightBackup", bid)
-            local_bkp = {"tipo": "hd", "pasta": pasta_bkp, "id": bid}
-        registros = []
-        if sel:
-            passo(0, f"Salvando {len(sel)} itens em {pasta_bkp}")
-            registros = backup.fazer_backup(sel, pasta_bkp, cfg["backup"].get("senha") or None,
-                                            lambda t, n, tot: (passo(0, t, n / tot), log(t)))
-        # 2. drivers: quem exporta é o motor, que roda como administrador
-        pasta_drivers = os.path.join(trab, "drivers") if "drivers" in cfg["backup"]["itens"] else None
+            passo(0, "ISO pronta: sem backup deste PC")
 
-        # 3. pacote do Light Studio + manifesto + pacotes próprios
-        passo(2, "Montando o pacote que vai dentro do Windows")
-        if getattr(sys, "frozen", False):
-            shutil.copytree(PASTA_APP, os.path.join(payload, "LightStudio"), dirs_exist_ok=True,
-                            ignore=shutil.ignore_patterns("*.log"))
+        # 2. pacote: Light Studio + visual + manifesto + respostas automáticas
+        passo(1, "Montando o pacote que vai dentro do Windows")
+        origem_app = PASTA_APP if getattr(sys, "frozen", False) else os.path.join(BASE, "dist", "LightStudio")
+        if os.path.isfile(os.path.join(origem_app, "LightStudio.exe")):
+            shutil.copytree(origem_app, os.path.join(payload, "LightStudio"), dirs_exist_ok=True,
+                            ignore=shutil.ignore_patterns("*.log", "LightStudio Creator.exe"))
         else:
-            log("Aviso: rodando pelo código-fonte; o Light Studio só vai dentro da ISO quando for o .exe.")
+            log("Aviso: não achei o LightStudio.exe compilado; a ISO vai sem o painel.")
+        if not os.path.isdir(VISUAL):   # rodando pelo código-fonte: pega as artes do projeto
+            alt = os.path.join(os.path.dirname(BASE), "iso_final", "payload_base", "visual")
+            if os.path.isdir(alt):
+                shutil.copytree(alt, os.path.join(payload, "visual"), dirs_exist_ok=True)
+        if os.path.isdir(VISUAL):
+            shutil.copytree(VISUAL, os.path.join(payload, "visual"), dirs_exist_ok=True)
+        for arq in ("wallpaper.jpg", "lightstudio.ico"):
+            src = os.path.join(UI, "assets", arq)
+            if os.path.isfile(src):
+                shutil.copy2(src, os.path.join(payload, arq))
         pac_dir = os.path.join(payload, "pacotes")
         programas = []
-        for p in cfg["programas"]:
-            item = dict(next(c for c in self._catalogo["itens"] if c["id"] == p["id"]))
+        for p in cfg.get("programas", []):
+            item = next((dict(c) for c in self._catalogo["itens"] if c["id"] == p["id"]), None)
+            if not item:
+                continue
             if item["tipo"] == "pacote":
                 if not p.get("arquivo") or not os.path.isfile(p["arquivo"]):
-                    log(f"Pulei {item['nome']}: instalador não escolhido.")
                     continue
                 os.makedirs(pac_dir, exist_ok=True)
                 shutil.copy2(p["arquivo"], pac_dir)
                 item["arquivoLocal"] = os.path.join(LIGHT_DIR, "pacotes", os.path.basename(p["arquivo"]))
-            programas.append({"item": item, "pasta": p.get("pasta")})
+                item["args"] = item.get("args") or "/S"
+            programas.append({"item": item, "pasta": p.get("pasta"), "on": p.get("on", True)})
+        # substitutos (navegador, calculadora, bloco de notas...): instalam sozinhos no 1º login
+        ja = {p["item"]["id"] for p in programas}
+        for aid in cfg.get("alternativas", []):
+            item = next((dict(c) for c in self._catalogo["itens"] if c["id"] == aid), None)
+            if not item:
+                continue
+            local = instalador.achar_local(item, cfg.get("locais") or [])
+            if local:   # leva o instalador junto: funciona até sem internet
+                os.makedirs(pac_dir, exist_ok=True)
+                shutil.copy2(local, pac_dir)
+                log(f"  + {item['nome']}: instalador local {os.path.basename(local)}")
+            if aid in ja:
+                for p in programas:
+                    if p["item"]["id"] == aid:
+                        p["auto"] = True
+            else:
+                programas.append({"item": item, "pasta": None, "on": True, "auto": True})
         manifesto = {
-            "id": bid, "criado": datetime.datetime.now().isoformat(timespec="seconds"),
-            "pcOrigem": sistema.nome_pc(), "versao": VERSAO, "autor": AUTOR,
-            "programas": programas, "backup": {"local": local_bkp, "itens": registros},
+            "id": bid, "criado": datetime.datetime.now().isoformat(timespec="seconds"), "modo": modo,
+            "pcOrigem": sistema.nome_pc(), "versao": VERSAO, "autor": AUTOR, "empresa": EMPRESA,
+            "pastaBase": cfg.get("pastaBase"), "programas": programas,
+            "backup": {"local": local_bkp, "itens": registros},
             "bibliotecas": cfg.get("bibliotecas") or {"python": [], "node": []},
         }
         with open(os.path.join(payload, "manifesto.json"), "w", encoding="utf-8") as f:
             json.dump(manifesto, f, ensure_ascii=False, indent=1)
         if local_bkp["tipo"] == "hd":
-            with open(os.path.join(pasta_bkp, "manifesto.json"), "w", encoding="utf-8") as f:
+            with open(os.path.join(local_bkp["pasta"], "manifesto.json"), "w", encoding="utf-8") as f:
                 json.dump(manifesto, f, ensure_ascii=False, indent=1)
-        shutil.copy2(os.path.join(UI, "assets", "wallpaper.jpg"), os.path.join(payload, "wallpaper.jpg"))
-        shutil.copy2(os.path.join(UI, "assets", "lightstudio.ico"), os.path.join(payload, "lightstudio.ico"))
+        u = cfg.get("usuario") or {}
+        nome_u = (u.get("nome") or "Light") if "x:usuario_auto" in cfg.get("leveza", []) else None
+        with open(os.path.join(payload, "autounattend.xml"), "w", encoding="utf-8") as f:
+            f.write(unattend.gerar(cfg.get("edicao", "Windows 10 Pro"), nome_u, u.get("senha", ""), u.get("nomePc")))
+        if nome_u:
+            with open(os.path.join(payload, "criar_usuario.ps1"), "w", encoding="utf-8-sig") as f:
+                f.write(unattend.script_usuario(nome_u, u.get("senha", "")))
+        log(f"Pacote pronto: {len(programas)} programas no manifesto, usuário automático: {nome_u or 'não'}")
 
-        # 4-5. motor DISM (PowerShell)
-        passo(3, "Preparando a imagem do Windows")
+        # 3-4. motor DISM (PowerShell, administrador)
+        passo(2, "Preparando a imagem do Windows")
         engine_cfg = {
-            "iso": cfg["iso"], "edicao": cfg.get("edicao", "Windows 10 Pro"), "trabalho": trab,
-            "saida": cfg["saida"], "rotulo": "LIGHT_WINDOWS", "remover": cfg["leveza"],
-            "payload": payload, "drivers": pasta_drivers, "exportarDrivers": bool(pasta_drivers),
+            "iso": cfg["iso"], "edicao": cfg.get("edicao", "Windows 10 Pro"), "trabalho": trab, "saida": cfg["saida"],
+            "rotulo": "LIGHT_WINDOWS", "leveza": os.path.join(DADOS, "leveza.json"), "remover": cfg.get("leveza", []),
+            "perfil": cfg.get("perfil"), "modo": modo, "payload": payload, "drivers": pasta_drivers,
+            "exportarDrivers": bool(pasta_drivers),
+            "appExe": sys.executable if getattr(sys, "frozen", False) else "",
+            "python": "" if getattr(sys, "frozen", False) else sys.executable,
         }
         cfg_path = os.path.join(trab, "engine_config.json")
         with open(cfg_path, "w", encoding="utf-8") as f:
@@ -314,16 +394,15 @@ class Api:
         for f in (status, logf):
             if os.path.exists(f):
                 os.remove(f)
-        args = f'-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "{ENGINE}" -Config "{cfg_path}"'
         if sistema.eh_admin():
             subprocess.Popen(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden",
-                              "-File", ENGINE, "-Config", cfg_path], creationflags=0x08000000 if sistema.WINDOWS else 0)
+                              "-File", ENGINE, "-Config", cfg_path], creationflags=0x08000000 if os.name == "nt" else 0)
         else:
-            self._ev("build", etapa=3, etapas=etapas, texto="Confirme o pedido de administrador do Windows", frac=0)
+            args = f'-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "{ENGINE}" -Config "{cfg_path}"'
+            passo(2, "Confirme o pedido de administrador do Windows", 0)
             if not sistema.executar_como_admin("powershell.exe", args):
-                self._ev("build_fim", ok=False, erro="A construção precisa de permissão de administrador. Clique em Sim no aviso do Windows.")
+                self._ev("build_fim", ok=False, erro="A construção precisa de permissão de administrador.")
                 return
-        # acompanha o registro que o motor escreve
         lido, inicio = 0, time.time()
         while True:
             time.sleep(0.8)
@@ -338,7 +417,7 @@ class Api:
                     m = re.search(r"ETAPA (\d+)/(\d+): (.+?) =", linha)
                     if m:
                         n, tot = int(m.group(1)), int(m.group(2))
-                        passo(3 if n < tot else 4, m.group(3), n / tot)
+                        passo(2 if n < tot else 3, f"{n}/{tot} · {m.group(3)}", n / tot)
                     log(linha)
             if os.path.exists(status):
                 time.sleep(0.5)
@@ -352,93 +431,167 @@ class Api:
                 else:
                     self._ev("build_fim", ok=False, erro="A construção parou. Veja o registro abaixo.")
                 return
-            if not os.path.exists(logf) and time.time() - inicio > 90:
+            if not os.path.exists(logf) and time.time() - inicio > 120:
                 self._ev("build_fim", ok=False, erro="O motor não começou. O pedido de administrador foi recusado?")
                 return
 
-    # ------------------------------------------------------------ restauração
+    # ------------------------------------------------------------ PAINEL: ajustes
+    def estado_ajustes(self):
+        def tarefa():
+            self._ev("ajustes_estado", estado=painel.estado(self._leveza))
+        threading.Thread(target=tarefa, daemon=True).start()
+        return True
+
+    def aplicar_ajustes(self, ids: list, desfazer: bool = False):
+        mapa = {i["id"]: i for g in self._leveza["grupos"] for i in g["itens"]}
+
+        def tarefa():
+            for n, iid in enumerate(ids, 1):
+                if self._cancelar:
+                    break
+                self._ev("ajuste", id=iid, status="Aplicando..." if not desfazer else "Desfazendo...", n=n, total=len(ids))
+                try:
+                    ok, msg = painel.aplicar(mapa[iid], desfazer)
+                except Exception as e:
+                    ok, msg = False, str(e)
+                self._ev("ajuste", id=iid, ok=ok, status=msg, fim=True, n=n, total=len(ids))
+            self._ev("ajustes_fim")
+            self._ev("ajustes_estado", estado=painel.estado(self._leveza))
+        return self._thread(tarefa)
+
+    # ------------------------------------------------------------ PAINEL: programas
+    def detectar_instalados(self):
+        def tarefa():
+            progs = sistema.programas_instalados()
+            det = {}
+            for c in self._catalogo["itens"]:
+                try:
+                    rx = re.compile(c.get("detect") or "^$", re.I)
+                except re.error:
+                    continue
+                for p in progs:
+                    if rx.search(p["nome"]):
+                        det[c["id"]] = p["nome"]
+                        break
+            self._ev("instalados", detectados=det)
+        threading.Thread(target=tarefa, daemon=True).start()
+        return True
+
+    def instalar(self, cfg: dict):
+        """cfg: {itens: [{id, pasta}], locais: [pastas de instaladores], apagar: bool}"""
+        return self._thread(self._instalar, cfg)
+
+    def _instalar(self, cfg: dict):
+        downloads = os.path.join(os.environ.get("TEMP", "."), "LightStudio_downloads")
+        os.makedirs(downloads, exist_ok=True)
+        mapa = {c["id"]: c for c in self._catalogo["itens"]}
+        man = self._carregar_manifesto() or {}
+        for p in man.get("programas", []):     # pacotes da ISO (LocalInsta, Júlia...)
+            mapa.setdefault(p["item"]["id"], p["item"])
+            if p["item"].get("arquivoLocal"):
+                mapa[p["item"]["id"]] = p["item"]
+        for n, p in enumerate(cfg.get("itens", []), 1):
+            if self._cancelar:
+                break
+            item = mapa.get(p["id"])
+            if not item:
+                continue
+            self._ev("inst", id=item["id"], status="Começando...", frac=None, n=n, total=len(cfg["itens"]))
+            try:
+                st = instalador.instalar(item, p.get("pasta"), downloads, cfg.get("apagar", True),
+                                         lambda s, f, i=item["id"]: self._ev("inst", id=i, status=s, frac=f),
+                                         cfg.get("locais"))
+                self._ev("inst", id=item["id"], status=st, frac=1, fim=True, ok=not st.startswith("Terminou"))
+            except Exception as e:
+                self._ev("inst", id=item["id"], status=f"Erro: {e}", frac=None, fim=True, ok=False)
+        if cfg.get("auto"):
+            try:
+                open(os.path.join(LIGHT_DIR, "auto_instalado.flag"), "w").close()
+            except OSError:
+                pass
+        self._ev("inst_fim")
+
+    def instalados_lista(self):
+        threading.Thread(target=lambda: self._ev("desinstalaveis", lista=painel.instalados_com_desinstalador()), daemon=True).start()
+        return True
+
+    def desinstalar(self, progs: list):
+        def tarefa():
+            for p in progs:
+                self._ev("desinst", nome=p["nome"], status="Desinstalando...")
+                try:
+                    ok, msg = painel.desinstalar(p)
+                except Exception as e:
+                    ok, msg = False, str(e)
+                self._ev("desinst", nome=p["nome"], status=("Removido" if ok else "Falhou: " + msg), fim=True, ok=ok)
+            self._ev("desinstalaveis", lista=painel.instalados_com_desinstalador())
+        return self._thread(tarefa)
+
+    # ------------------------------------------------------------ PAINEL: discos, PATH, ferramentas
+    def discos_detalhe(self):
+        threading.Thread(target=lambda: self._ev("discos", lista=painel.discos_detalhe()), daemon=True).start()
+        return True
+
+    def ativar_disco(self, numero: int):
+        ok, msg = painel.ativar_disco(int(numero))
+        self._ev("discos", lista=painel.discos_detalhe())
+        return {"ok": ok, "msg": msg}
+
+    def path_info(self, bases: list):
+        def tarefa():
+            self._ev("path", atual=painel.path_lista(), sugestoes=painel.path_sugestoes(bases or []))
+        threading.Thread(target=tarefa, daemon=True).start()
+        return True
+
+    def path_adicionar(self, pastas: list):
+        try:
+            add = sistema.garantir_no_path(pastas)
+            return {"ok": True, "adicionados": add}
+        except Exception as e:
+            return {"ok": False, "erro": str(e)}
+
+    def ferramenta(self, fid: str):
+        def tarefa():
+            self._ev("ferramenta", id=fid, status="Rodando...")
+            ok, msg = painel.ferramenta(fid)
+            self._ev("ferramenta", id=fid, status=msg, fim=True, ok=ok)
+        threading.Thread(target=tarefa, daemon=True).start()
+        return True
+
+    # ------------------------------------------------------------ doação
+    def doacao_pix(self, valor):
+        return doacao.pix(valor)
+
+    def doacao_verificar(self, pid):
+        return doacao.verificar(pid)
+
+    def doacao_historico(self):
+        return doacao.historico()
+
+    # ------------------------------------------------------------ PAINEL: restauração (backup do compilador)
     def _carregar_manifesto(self):
         try:
             with open(MANIFESTO_ISO, encoding="utf-8") as f:
                 m = json.load(f)
         except (OSError, ValueError):
             return None
-        local = m["backup"]["local"]
-        if local["tipo"] == "hd" and not os.path.isdir(local["pasta"]):
-            # a letra do HD pode ter mudado: procura LightBackup\<id> em todos
-            for d in sistema.discos():
+        local = (m.get("backup") or {}).get("local") or {}
+        if local.get("tipo") == "hd" and not os.path.isdir(local.get("pasta", "")):
+            for d in sistema.discos():          # a letra do HD pode ter mudado
                 p = os.path.join(d["letra"] + "\\", "LightBackup", m["id"])
                 if os.path.isdir(p):
                     local["pasta"] = p
                     break
-        local["encontrado"] = os.path.isdir(local["pasta"])
+        local["encontrado"] = bool(local.get("pasta")) and os.path.isdir(local["pasta"])
         return m
-
-    def _restaurar_bibliotecas(self, cfg: dict):
-        """Depois dos programas: confere o PATH e reinstala as bibliotecas com o Python/Node recém-instalados."""
-        libs = cfg.get("bibliotecas") or {}
-        pastas = {p["item"]["id"]: p.get("pasta") for p in cfg["programas"]}
-        # PATH (o instalador já faz; aqui é a garantia)
-        caminhos = []
-        if pastas.get("python"):
-            caminhos += [pastas["python"], os.path.join(pastas["python"], "Scripts")]
-        if pastas.get("node"):
-            caminhos.append(pastas["node"])
-        try:
-            add = sistema.garantir_no_path(caminhos)
-            if add:
-                self._ev("inst", id="path", status="PATH: adicionado " + ", ".join(add), frac=1, fim=True, ok=True)
-        except Exception as e:
-            self._ev("inst", id="path", status=f"PATH: {e}", fim=True, ok=False)
-
-        def instalar_lista(chave, nomes, base_cmd, rotulo):
-            if not nomes:
-                return
-            ev_id = "libs_" + chave
-            self._ev("inst", id=ev_id, status=f"{rotulo}: instalando {len(nomes)}...", frac=0)
-            r = sistema.rodar(base_cmd + nomes, timeout=3600, shell=isinstance(base_cmd, str))
-            falhas = []
-            if r.returncode != 0:   # tenta uma por uma pra uma biblioteca quebrada não derrubar as outras
-                for n, nome in enumerate(nomes, 1):
-                    self._ev("inst", id=ev_id, status=f"{rotulo}: {n}/{len(nomes)} {nome}", frac=n / len(nomes))
-                    if sistema.rodar(base_cmd + [nome], timeout=900).returncode != 0:
-                        falhas.append(nome)
-            ok = not falhas
-            self._ev("inst", id=ev_id, frac=1, fim=True, ok=ok,
-                     status=f"{rotulo}: {len(nomes) - len(falhas)} de {len(nomes)} instaladas" +
-                            (f" (falharam: {', '.join(falhas[:6])})" if falhas else ""))
-
-        if libs.get("python"):
-            exe = os.path.join(pastas["python"], "python.exe") if pastas.get("python") else "py"
-            if not os.path.isfile(exe) and exe != "py":
-                exe = "py"
-            sistema.rodar([exe, "-m", "pip", "install", "--upgrade", "pip"], timeout=600)
-            instalar_lista("python", libs["python"], [exe, "-m", "pip", "install", "--disable-pip-version-check"],
-                           "Bibliotecas Python")
-        if libs.get("node"):
-            npm = os.path.join(pastas["node"], "npm.cmd") if pastas.get("node") else "npm.cmd"
-            if not os.path.isfile(npm):
-                npm = "npm.cmd"
-            instalar_lista("node", libs["node"], [npm, "install", "-g"], "Pacotes Node")
 
     def restaurar(self, cfg: dict):
         return self._thread(self._restaurar, cfg)
 
     def _restaurar(self, cfg: dict):
         man = self._carregar_manifesto()
-        downloads = os.path.join(cfg.get("downloads") or os.environ.get("TEMP", "."), "LightStudio_downloads")
-        os.makedirs(downloads, exist_ok=True)
-        for p in cfg["programas"]:
-            if self._cancelar:
-                break
-            item = p["item"]
-            self._ev("inst", id=item["id"], status="Começando...", frac=None)
-            try:
-                st = instalador.instalar(item, p.get("pasta"), downloads, True,
-                                         lambda s, f, i=item["id"]: self._ev("inst", id=i, status=s, frac=f))
-                self._ev("inst", id=item["id"], status=st, frac=1, fim=True, ok=not st.startswith("Terminou"))
-            except Exception as e:
-                self._ev("inst", id=item["id"], status=f"Erro: {e}", frac=None, fim=True, ok=False)
+        if cfg.get("programas"):
+            self._instalar({"itens": cfg["programas"], "locais": cfg.get("locais"), "apagar": True})
         self._restaurar_bibliotecas(cfg)
         if man and cfg.get("backup"):
             pasta = man["backup"]["local"]["pasta"]
@@ -450,8 +603,7 @@ class Api:
                     backup.restaurar(reg, pasta, cfg.get("senha"), lambda *a: None)
                     self._ev("rest", id=reg["id"], status="Restaurado", fim=True, ok=True)
                 except RuntimeError as e:
-                    msg = "Senha errada" if "password" in str(e).lower() else str(e)
-                    self._ev("rest", id=reg["id"], status=msg, fim=True, ok=False)
+                    self._ev("rest", id=reg["id"], status="Senha errada" if "password" in str(e).lower() else str(e), fim=True, ok=False)
                 except Exception as e:
                     self._ev("rest", id=reg["id"], status=f"Erro: {e}", fim=True, ok=False)
         try:
@@ -460,33 +612,121 @@ class Api:
             pass
         self._ev("rest_fim")
 
+    def _restaurar_bibliotecas(self, cfg: dict):
+        libs = cfg.get("bibliotecas") or {}
+        pastas = {p["id"]: p.get("pasta") for p in cfg.get("programas", [])}
+
+        def instalar_lista(chave, nomes, base_cmd, rotulo):
+            if not nomes:
+                return
+            ev_id = "libs_" + chave
+            self._ev("inst", id=ev_id, status=f"{rotulo}: instalando {len(nomes)}...", frac=0)
+            r = sistema.rodar(base_cmd + nomes, timeout=3600)
+            falhas = []
+            if r.returncode != 0:
+                for n, nome in enumerate(nomes, 1):
+                    self._ev("inst", id=ev_id, status=f"{rotulo}: {n}/{len(nomes)} {nome}", frac=n / len(nomes))
+                    if sistema.rodar(base_cmd + [nome], timeout=900).returncode != 0:
+                        falhas.append(nome)
+            self._ev("inst", id=ev_id, frac=1, fim=True, ok=not falhas,
+                     status=f"{rotulo}: {len(nomes) - len(falhas)} de {len(nomes)} instaladas" +
+                            (f" (falharam: {', '.join(falhas[:6])})" if falhas else ""))
+
+        if libs.get("python"):
+            exe = os.path.join(pastas["python"], "python.exe") if pastas.get("python") else "py"
+            if exe != "py" and not os.path.isfile(exe):
+                exe = "py"
+            sistema.rodar([exe, "-m", "pip", "install", "--upgrade", "pip"], timeout=600)
+            instalar_lista("python", libs["python"], [exe, "-m", "pip", "install", "--disable-pip-version-check"], "Bibliotecas Python")
+        if libs.get("node"):
+            npm = os.path.join(pastas["node"], "npm.cmd") if pastas.get("node") else "npm.cmd"
+            if not os.path.isfile(npm):
+                npm = "npm.cmd"
+            instalar_lista("node", libs["node"], [npm, "install", "-g"], "Pacotes Node")
+
 
 def _diagnostico():
-    """Registro de erros em diagnostico.log, ao lado do .exe."""
     import faulthandler
     import logging
-    try:   # ao lado do .exe (fácil de achar); se não der pra escrever lá, na pasta de config
+    try:
         arq = open(os.path.join(PASTA_APP, "diagnostico.log"), "w", encoding="utf-8", buffering=1)
     except OSError:
         arq = open(os.path.join(pasta_config(), "diagnostico.log"), "w", encoding="utf-8", buffering=1)
     sys.stdout = sys.stdout or arq
     sys.stderr = sys.stderr or arq
-    logging.basicConfig(stream=arq, level=logging.DEBUG, format="%(asctime)s %(threadName)s %(name)s: %(message)s")
-    faulthandler.enable(arq)   # só grava se o app quebrar
+    logging.basicConfig(stream=arq, level=logging.INFO, format="%(asctime)s %(threadName)s %(name)s: %(message)s")
+    faulthandler.enable(arq)
     return arq
 
 
+def construir_cli(caminho_cfg: str) -> int:
+    """Sem janela: python main.py --construir config.json (usado pelos .cmd de gerar ISO)."""
+    with open(caminho_cfg, encoding="utf-8-sig") as f:
+        cfg = json.load(f)
+    # caminhos relativos valem a partir da pasta do projeto (a que tem iso_final\ e LightStudio\)
+    raiz = os.path.dirname(os.path.dirname(os.path.abspath(caminho_cfg)))
+    for k in ("iso", "saida", "trabalho"):
+        if cfg.get(k) and not os.path.isabs(cfg[k]):
+            cfg[k] = os.path.join(raiz, cfg[k])
+    cfg["locais"] = [p if os.path.isabs(p) else os.path.join(raiz, p) for p in cfg.get("locais", [])]
+    if not cfg.get("iso") or not os.path.exists(cfg["iso"]):     # sem a ISO no caminho: pega a primeira de iso_original\
+        achadas = sorted(glob.glob(os.path.join(raiz, "iso_original", "*.iso")))
+        if achadas:
+            cfg["iso"] = achadas[0]
+        else:
+            print("ERRO: coloque a ISO original do Windows 10 na pasta iso_original\\ (ou ajuste 'iso' em " + caminho_cfg + ")")
+            return 1
+    api = Api()
+    if cfg.get("perfil") and not cfg.get("leveza"):
+        cfg["leveza"] = [i["id"] for g in api._leveza["grupos"] for i in g["itens"] if cfg["perfil"] in i["perfis"]]
+        cfg["leveza"] += cfg.get("leveza_extra", [])
+    if cfg.get("modo") == "compilador" and cfg.get("backup", {}).get("itens") == "padrao":
+        api._itens_backup = backup.descobrir(sistema.programas_instalados(), pasta_config())
+        cfg["backup"]["itens"] = [i["id"] for i in api._itens_backup if i.get("padrao")]
+    if cfg.get("programas") == "padrao":
+        cfg["programas"] = [{"id": i["id"], "on": True} for i in api._catalogo["itens"] if i.get("padrao")]
+    fim = {"codigo": 1}
+
+    def mostrar():
+        while True:
+            for e in api.eventos():
+                if e["tipo"] == "log":
+                    print(e["texto"], flush=True)
+                elif e["tipo"] == "build":
+                    print(f"--> {e['etapas'][e['etapa']]}: {e.get('texto', '')}", flush=True)
+                elif e["tipo"] == "build_fim":
+                    print("PRONTO: " + str(e.get("iso")) if e["ok"] else "PAROU: " + str(e.get("erro")), flush=True)
+                    fim["codigo"] = 0 if e["ok"] else 1
+                    return
+                elif e["tipo"] == "erro":
+                    print("ERRO: " + e["mensagem"], flush=True)
+                    return
+            time.sleep(0.3)
+    print(f"Light Studio {VERSAO} - construindo ({cfg.get('modo')}, perfil {cfg.get('perfil')}, {len(cfg['leveza'])} itens)")
+    api.construir(cfg)
+    mostrar()
+    return fim["codigo"]
+
+
 def main():
+    if "--criar-iso" in sys.argv:
+        i = sys.argv.index("--criar-iso")
+        sys.path.insert(0, os.path.join(BASE, "engine"))
+        import criar_iso
+        criar_iso.main(sys.argv[i + 1], sys.argv[i + 2], sys.argv[i + 3] if len(sys.argv) > i + 3 else "LIGHT_WINDOWS")
+        sys.exit(0)
+    if "--construir" in sys.argv:
+        sys.exit(construir_cli(sys.argv[sys.argv.index("--construir") + 1]))
     import webview
 
     _diagnostico()
     api = Api()
+    titulo = "Light Studio Creator" if api._app == "creator" else "Light Studio"
     janela = webview.create_window(
-        "Light Studio", os.path.join(UI, "index.html"), js_api=api,
-        width=1280, height=820, min_size=(1040, 680), background_color="#0E1424", text_select=False,
-        maximized=True)
+        f"{titulo} - QG.Digital", os.path.join(UI, "index.html"), js_api=api,
+        width=1280, height=820, min_size=(1040, 680), background_color="#070A14", text_select=False, maximized=True)
     api._window = janela
-    webview.start(gui="edgechromium" if sistema.WINDOWS else None, debug=bool(os.environ.get("LS_DEBUG")))
+    webview.start(gui="edgechromium" if os.name == "nt" else None, debug=bool(os.environ.get("LS_DEBUG")))
 
 
 if __name__ == "__main__":

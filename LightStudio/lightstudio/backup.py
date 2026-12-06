@@ -136,10 +136,79 @@ def descobrir(programas: list[dict], cache_dir: str) -> list[dict]:
         itens += _ludusavi(programas, cache_dir, {i["id"] for i in itens}, {c for i in itens for c in i["caminhos"]})
     except Exception as e:  # sem internet ou manifesto mudou: segue sem ele
         print("ludusavi:", e)
+    try:
+        itens += _projetos({c for i in itens for c in i["caminhos"]})
+    except Exception as e:
+        print("projetos:", e)
     itens.append({"id": "drivers", "nome": "Drivers deste PC (vídeo, áudio, rede, chipset)", "grupo": "Drivers",
                   "caminhos": [], "padrao": True, "sensivel": False, "especial": "drivers",
                   "nota": "Vão direto pra dentro da ISO e o Windows novo já instala com eles."})
     return itens
+
+
+_MARCAS_PROJETO = {".git", "package.json", "pyproject.toml", "requirements.txt", "setup.py", "Cargo.toml", "go.mod",
+                   ".sln", "pom.xml", "build.gradle", "CMakeLists.txt", "composer.json", "index.html", ".nsi"}
+_PULAR_PROJ = {"windows", "program files", "program files (x86)", "programdata", "$recycle.bin", "appdata",
+               "system volume information", "node_modules", ".venv", "venv", "site-packages", "steamapps",
+               "riot games", "lightbackup", "recovery", "msocache", "$windows.~bt", "$windows.~ws",
+               # pastas de programas instalados (não são projetos seus)
+               "programas", "programas teste", "programs", "lightwindows", "steam", "epic games", "games",
+               "_internal", "dist", "build", "__pycache__", "_to_delete"}
+# subpastas típicas de dentro de um projeto: se o "projeto" achado é uma delas, o projeto é a pasta-mãe
+_SUBPASTA_PROJ = {"templates", "static", "html", "doc", "docs", "arquivos", "public", "assets", "ui", "web", "www",
+                  "site", "src", "frontend", "backend", "legacy", "app"}
+
+
+def _eh_projeto(pasta: str) -> bool:
+    try:
+        nomes = os.listdir(pasta)
+    except OSError:
+        return False
+    return any(n in _MARCAS_PROJETO or n.endswith((".sln", ".nsi", ".csproj")) for n in nomes)
+
+
+def _projetos(ja_cobertos: set, limite_s: float = 10.0) -> list[dict]:
+    """Acha pastas de projeto (git, Node, Python, C#, sites...) na pasta do usuário e nos outros HDs.
+
+    Agrupa por pasta-mãe: se E:\\Projetos tem 12 projetos, vira um item só 'E:\\Projetos'."""
+    raizes = [os.path.expanduser("~")] + [d["letra"] + "\\" for d in sistema.discos()]
+    cobertos = [c.lower().rstrip("\\") for c in ja_cobertos]
+    achados = []
+    t0 = time.time()
+    for raiz in raizes:
+        fila = [(raiz, 0)]
+        while fila and time.time() - t0 < limite_s:
+            pasta, nivel = fila.pop(0)
+            try:
+                with os.scandir(pasta) as it:
+                    subs = [e.path for e in it if e.is_dir(follow_symlinks=False)
+                            and e.name.lower() not in _PULAR_PROJ and not e.name.startswith((".", "$"))]
+            except OSError:
+                continue
+            for sp in subs:
+                if any(sp.lower().startswith(c) for c in cobertos):
+                    continue
+                if _eh_projeto(sp):
+                    if os.path.basename(sp).lower() in _SUBPASTA_PROJ or os.path.basename(sp).startswith("_gist"):
+                        sp = os.path.dirname(sp)
+                    if sp not in achados and not any(sp.lower().startswith(a.lower() + os.sep) for a in achados):
+                        achados.append(sp)
+                elif nivel < 3:
+                    fila.append((sp, nivel + 1))
+    achados = [a for a in achados if not any(a.lower().startswith(b.lower() + os.sep) for b in achados if b != a)]
+    grupos: dict[str, list[str]] = {}
+    for a in achados:
+        grupos.setdefault(os.path.dirname(a), []).append(a)
+    saida = []
+    for mae, lista in sorted(grupos.items()):
+        if len(lista) >= 3:
+            saida.append({"id": "proj_" + re.sub(r"\W+", "_", mae)[-40:], "nome": f"{mae} ({len(lista)} projetos)",
+                          "grupo": "Projetos", "caminhos": [mae], "padrao": True, "sensivel": False})
+        else:
+            for a in lista:
+                saida.append({"id": "proj_" + re.sub(r"\W+", "_", a)[-40:], "nome": a, "grupo": "Projetos",
+                              "caminhos": [a], "padrao": True, "sensivel": False})
+    return saida[:60]
 
 
 _RE_LAUNCHER = re.compile(r"minecraft|launcher|forge|curse|prism|multimc|polymc|atlauncher|modrinth|technic|"

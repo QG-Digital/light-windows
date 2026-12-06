@@ -1,0 +1,13 @@
+{
+ "_leia": "ISO do seu PC (perfil Recomendado + backup + programas padrão). Usada pelo 'Gerar ISO do meu PC.cmd'. Ajuste 'usuario', 'pastaBase' e o HD do backup. No Light Studio Creator dá pra escolher tudo na tela.",
+ "modo": "compilador",
+ "perfil": "rec",
+ "iso": "iso_original\\Win10_22H2_BrazilianPortuguese_x64v1.iso",
+ "edicao": "Windows 10 Pro",
+ "saida": "saida\\LightWindows.iso",
+ "trabalho": "trabalho_iso",
+ "usuario": {"nome": "Light"},
+ "programas": "padrao",
+ "pastaBase": "D:\\Programas",
+ "backup": {"itens": "padrao", "hd": "D:", "extras": [], "senha": ""}
+}

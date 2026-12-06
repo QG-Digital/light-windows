@@ -1,113 +1,4071 @@
-[
-  {
-    "grupo": "Apps que vêm com o Windows",
-    "desc": "Marcado sai da ISO. A Store e o instalador de apps ficam, pra você poder baixar de volta qualquer um.",
-    "itens": [
-      { "id": "app:Microsoft.549981C3F5F10", "nome": "Cortana", "desc": "Assistente de voz", "padrao": true },
-      { "id": "app:Microsoft.BingWeather", "nome": "Clima", "desc": "Previsão do tempo do MSN", "padrao": true },
-      { "id": "app:Microsoft.GetHelp", "nome": "Obter Ajuda", "desc": "Suporte da Microsoft", "padrao": true },
-      { "id": "app:Microsoft.Getstarted", "nome": "Dicas", "desc": "Tutorial do Windows", "padrao": true },
-      { "id": "app:Microsoft.Microsoft3DViewer", "nome": "Visualizador 3D", "desc": "Abre modelos 3D", "padrao": true },
-      { "id": "app:Microsoft.MicrosoftOfficeHub", "nome": "Office", "desc": "Atalho de propaganda do Microsoft 365", "padrao": true },
-      { "id": "app:Microsoft.MicrosoftSolitaireCollection", "nome": "Paciência", "desc": "Jogos de cartas com anúncio", "padrao": true },
-      { "id": "app:Microsoft.MicrosoftStickyNotes", "nome": "Notas Autoadesivas", "desc": "Post-its na tela", "padrao": true },
-      { "id": "app:Microsoft.MixedReality.Portal", "nome": "Realidade Misturada", "desc": "Portal de óculos VR", "padrao": true },
-      { "id": "app:Microsoft.MSPaint", "nome": "Paint 3D", "desc": "O Paint clássico continua", "padrao": true },
-      { "id": "app:Microsoft.Office.OneNote", "nome": "OneNote", "desc": "Caderno do Office", "padrao": true },
-      { "id": "app:Microsoft.People", "nome": "Pessoas", "desc": "Agenda de contatos", "padrao": true },
-      { "id": "app:Microsoft.SkypeApp", "nome": "Skype", "desc": "Chamadas Skype", "padrao": true },
-      { "id": "app:Microsoft.Wallet", "nome": "Carteira", "desc": "Microsoft Pay", "padrao": true },
-      { "id": "app:microsoft.windowscommunicationsapps", "nome": "Email e Calendário", "desc": "Cliente de email nativo", "padrao": true },
-      { "id": "app:Microsoft.WindowsAlarms", "nome": "Alarmes e Relógio", "desc": "Também é o cronômetro", "padrao": true },
-      { "id": "app:Microsoft.WindowsCamera", "nome": "Câmera", "desc": "App da webcam", "padrao": true },
-      { "id": "app:Microsoft.WindowsFeedbackHub", "nome": "Hub de Feedback", "desc": "Mandar feedback pra Microsoft", "padrao": true },
-      { "id": "app:Microsoft.WindowsMaps", "nome": "Mapas", "desc": "Mapas offline", "padrao": true },
-      { "id": "app:Microsoft.WindowsSoundRecorder", "nome": "Gravador de Voz", "desc": "Grava o microfone", "padrao": true },
-      { "id": "app:Microsoft.XboxApp", "nome": "Xbox (antigo)", "desc": "Companion antigo do Xbox", "padrao": true },
-      { "id": "app:Microsoft.XboxGameOverlay", "nome": "Xbox Game Overlay", "desc": "Sobreposição em jogos", "padrao": true },
-      { "id": "app:Microsoft.XboxGamingOverlay", "nome": "Xbox Game Bar", "desc": "Win+G e gravação de jogos", "padrao": true },
-      { "id": "app:Microsoft.XboxSpeechToTextOverlay", "nome": "Xbox Fala para Texto", "desc": "Legenda de voz no Game Bar", "padrao": true },
-      { "id": "app:Microsoft.YourPhone", "nome": "Seu Telefone", "desc": "Integração com o celular", "padrao": true },
-      { "id": "app:Microsoft.ZuneMusic", "nome": "Groove Música", "desc": "Player de música", "padrao": true },
-      { "id": "app:Microsoft.ZuneVideo", "nome": "Filmes e TV", "desc": "Player de vídeo", "padrao": true },
-      { "id": "app:Microsoft.WindowsCalculator", "nome": "Calculadora", "desc": "Recomendado manter", "padrao": false },
-      { "id": "app:Microsoft.Windows.Photos", "nome": "Fotos", "desc": "Visualizador de imagens padrão", "padrao": false },
-      { "id": "app:Microsoft.ScreenSketch", "nome": "Captura e Esboço", "desc": "Print com Win+Shift+S", "padrao": false },
-      { "id": "app:Microsoft.WindowsStore", "nome": "Microsoft Store", "desc": "Difícil de reinstalar depois", "padrao": false },
-      { "id": "app:Microsoft.DesktopAppInstaller", "nome": "Instalador de Apps (winget)", "desc": "O Light Studio usa", "padrao": false }
-    ]
+{
+ "versao": 2,
+ "perfis": {
+  "lite": {
+   "nome": "Windows Lite",
+   "desc": "Só o lixo óbvio: propaganda, telemetria e apps de fábrica. Todo o resto continua."
   },
-  {
-    "grupo": "Recursos do sistema",
-    "desc": "Partes antigas ou pouco usadas do Windows.",
-    "itens": [
-      { "id": "cap:Browser.InternetExplorer*", "nome": "Internet Explorer", "desc": "Navegador antigo", "padrao": true },
-      { "id": "cap:Media.WindowsMediaPlayer*", "nome": "Windows Media Player", "desc": "Player antigo", "padrao": true },
-      { "id": "cap:Microsoft.Windows.WordPad*", "nome": "WordPad", "desc": "Editor de texto antigo", "padrao": true },
-      { "id": "cap:Hello.Face*", "nome": "Reconhecimento facial", "desc": "Windows Hello com câmera", "padrao": true },
-      { "id": "cap:MathRecognizer*", "nome": "Reconhecedor de fórmulas", "desc": "Escrita de matemática à mão", "padrao": true },
-      { "id": "cap:Print.Fax.Scan*", "nome": "Fax e Scanner", "desc": "Fax e digitalização do Windows", "padrao": true },
-      { "id": "cap:App.StepsRecorder*", "nome": "Gravador de Passos", "desc": "Grava cliques pra suporte", "padrao": true },
-      { "id": "cap:App.Support.QuickAssist*", "nome": "Assistência Rápida", "desc": "Acesso remoto da Microsoft", "padrao": true },
-      { "id": "cap:Language.Handwriting*", "nome": "Escrita à mão", "desc": "Reconhecimento de caneta", "padrao": true },
-      { "id": "cap:Language.Speech*", "nome": "Reconhecimento de voz", "desc": "Ditado por voz", "padrao": true },
-      { "id": "cap:Language.TextToSpeech*", "nome": "Narrador (vozes)", "desc": "Leitura de tela em voz alta", "padrao": true },
-      { "id": "cap:Microsoft.Windows.PowerShell.ISE*", "nome": "PowerShell ISE", "desc": "Editor antigo de scripts", "padrao": true },
-      { "id": "feat:WorkFolders-Client", "nome": "Pastas de Trabalho", "desc": "Sincronização corporativa", "padrao": true },
-      { "id": "feat:Printing-XPSServices-Features", "nome": "Impressora XPS", "desc": "Impressora virtual XPS", "padrao": true }
-    ]
+  "rec": {
+   "nome": "Recomendado",
+   "desc": "Bastante coisa desligada. Store, Calculadora, Fotos, Defender e Update continuam."
   },
-  {
-    "grupo": "Serviços em segundo plano",
-    "desc": "Marcado fica desligado. Menos coisa rodando escondida.",
-    "itens": [
-      { "id": "svc:DiagTrack", "nome": "Telemetria (DiagTrack)", "desc": "Envio de dados de uso", "padrao": true },
-      { "id": "svc:dmwappushservice", "nome": "Push de dados (WAP)", "desc": "Complemento da telemetria", "padrao": true },
-      { "id": "svc:SysMain", "nome": "SysMain (Superfetch)", "desc": "Pré-carrega apps; pesa no HD", "padrao": true },
-      { "id": "svc:WSearch", "nome": "Indexador de pesquisa", "desc": "A busca continua, só sem índice", "padrao": true },
-      { "id": "svc:MapsBroker", "nome": "Mapas baixados", "desc": "Atualiza mapas offline", "padrao": true },
-      { "id": "svc:RetailDemo", "nome": "Modo demonstração", "desc": "Modo de loja", "padrao": true },
-      { "id": "svc:Fax", "nome": "Fax", "desc": "Serviço de fax", "padrao": true },
-      { "id": "svc:WerSvc", "nome": "Relatório de erros", "desc": "Envia travamentos pra Microsoft", "padrao": true },
-      { "id": "svc:lfsvc", "nome": "Localização", "desc": "GPS e localização do Windows", "padrao": true }
-    ]
-  },
-  {
-    "grupo": "Privacidade e propaganda",
-    "desc": "Menos coleta de dados e nada de app sugerido.",
-    "itens": [
-      { "id": "tw:cortana", "nome": "Cortana bloqueada", "desc": "Mesmo que volte numa atualização", "padrao": true },
-      { "id": "tw:bing", "nome": "Busca sem Bing", "desc": "A pesquisa do Iniciar procura só no PC", "padrao": true },
-      { "id": "tw:telemetria", "nome": "Telemetria no mínimo", "desc": "Também desliga o ID de propaganda", "padrao": true },
-      { "id": "tw:propaganda", "nome": "Sem apps sugeridos", "desc": "Nada de Candy Crush se instalando sozinho", "padrao": true }
-    ]
-  },
-  {
-    "grupo": "Visual e barra de tarefas",
-    "desc": "Mais limpo e mais leve de desenhar na tela.",
-    "itens": [
-      { "id": "tw:noticias", "nome": "Sem Notícias e Interesses", "desc": "Some o clima/notícias da barra", "padrao": true },
-      { "id": "tw:meetnow", "nome": "Sem Reunir Agora", "desc": "Ícone do Skype na bandeja", "padrao": true },
-      { "id": "tw:barra", "nome": "Barra de tarefas limpa", "desc": "Busca vira ícone, sem botão Cortana e Visão de Tarefas", "padrao": true },
-      { "id": "tw:extensoes", "nome": "Mostrar extensões", "desc": ".exe, .pdf, .zip visíveis", "padrao": true },
-      { "id": "tw:escuro", "nome": "Tema escuro", "desc": "Windows e apps no escuro", "padrao": true },
-      { "id": "tw:transparencia", "nome": "Sem transparência e animações", "desc": "Janelas abrem na hora", "padrao": true },
-      { "id": "tw:wallpaper", "nome": "Papel de parede Light Windows", "desc": "Também na tela de bloqueio", "padrao": true }
-    ]
-  },
-  {
-    "grupo": "Sistema",
-    "desc": "Espaço em disco, atualizações e desempenho.",
-    "itens": [
-      { "id": "tw:onedrive", "nome": "Sem OneDrive", "desc": "Não instala no primeiro login", "padrao": true },
-      { "id": "tw:update", "nome": "Atualização automática desligada", "desc": "Você atualiza quando quiser", "padrao": true },
-      { "id": "tw:edge", "nome": "Edge quieto", "desc": "Não roda em segundo plano nem abre sozinho", "padrao": true },
-      { "id": "tw:gamedvr", "nome": "Sem Game DVR", "desc": "Gravação escondida que pesa nos jogos", "padrao": true },
-      { "id": "tw:reservado", "nome": "Sem armazenamento reservado", "desc": "Libera uns 7 GB no C:", "padrao": true },
-      { "id": "tw:hibernacao", "nome": "Sem hibernação", "desc": "Libera o tamanho da sua RAM no C:", "padrao": true },
-      { "id": "tw:desempenho", "nome": "Energia em Alto Desempenho", "desc": "Melhor pra PC de mesa e jogos", "padrao": true },
-      { "id": "tw:winsxs", "nome": "Limpar backups de atualização", "desc": "Deixa a ISO e o C: bem menores", "padrao": true },
-      { "id": "tw:esd", "nome": "Compressão máxima", "desc": "ISO menor; a construção demora mais", "padrao": true }
-    ]
+  "light": {
+   "nome": "Windows Light",
+   "desc": "A capa da gaita: sem Store, Edge, Defender, Update, Calculadora, Bloco de Notas... Monte do zero pelo Light Studio."
   }
-]
+ },
+ "grupos": [
+  {
+   "grupo": "Apps que vêm com o Windows",
+   "desc": "Sai da ISO. No Windows instalado, desinstala.",
+   "itens": [
+    {
+     "id": "app:Microsoft.549981C3F5F10",
+     "nome": "Cortana",
+     "desc": "Assistente de voz da Microsoft",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "app:Microsoft.BingWeather",
+     "nome": "Clima",
+     "desc": "Previsão do tempo do MSN",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "app:Microsoft.GetHelp",
+     "nome": "Obter Ajuda",
+     "desc": "Suporte da Microsoft",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "app:Microsoft.Getstarted",
+     "nome": "Dicas",
+     "desc": "Tutorial do Windows",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "app:Microsoft.Microsoft3DViewer",
+     "nome": "Visualizador 3D",
+     "desc": "Abre modelos 3D",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "app:Microsoft.MicrosoftOfficeHub",
+     "nome": "Office (propaganda)",
+     "desc": "Atalho de propaganda do Microsoft 365",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "app:Microsoft.MicrosoftSolitaireCollection",
+     "nome": "Paciência",
+     "desc": "Jogos de cartas com anúncio",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "app:Microsoft.MixedReality.Portal",
+     "nome": "Realidade Misturada",
+     "desc": "Portal de óculos VR",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "app:Microsoft.Office.OneNote",
+     "nome": "OneNote",
+     "desc": "Caderno do Office",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "app:Microsoft.People",
+     "nome": "Pessoas",
+     "desc": "Agenda de contatos",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "app:Microsoft.SkypeApp",
+     "nome": "Skype",
+     "desc": "Chamadas Skype (descontinuado)",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "app:Microsoft.Wallet",
+     "nome": "Carteira",
+     "desc": "Microsoft Pay",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "app:Microsoft.WindowsFeedbackHub",
+     "nome": "Hub de Feedback",
+     "desc": "Mandar feedback pra Microsoft",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "app:Microsoft.WindowsMaps",
+     "nome": "Mapas",
+     "desc": "Mapas offline",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "app:Microsoft.YourPhone",
+     "nome": "Seu Telefone",
+     "desc": "Integração com o celular",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "app:Microsoft.MSPaint",
+     "nome": "Paint 3D",
+     "desc": "O Paint clássico é outro item",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "alternativas": [
+      "pinta"
+     ]
+    },
+    {
+     "id": "app:Microsoft.MicrosoftStickyNotes",
+     "nome": "Notas Autoadesivas",
+     "desc": "Post-its na tela",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "app:microsoft.windowscommunicationsapps",
+     "nome": "Email e Calendário",
+     "desc": "Cliente de email nativo",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "alternativas": [
+      "thunderbird",
+      "betterbird"
+     ]
+    },
+    {
+     "id": "app:Microsoft.WindowsAlarms",
+     "nome": "Alarmes e Relógio",
+     "desc": "Também é o cronômetro",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "app:Microsoft.WindowsCamera",
+     "nome": "Câmera",
+     "desc": "App da webcam (a webcam continua funcionando em outros apps)",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "alternativas": []
+    },
+    {
+     "id": "app:Microsoft.WindowsSoundRecorder",
+     "nome": "Gravador de Voz",
+     "desc": "Grava o microfone",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "app:Microsoft.ZuneMusic",
+     "nome": "Groove Música",
+     "desc": "Player de música",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "alternativas": [
+      "vlc"
+     ]
+    },
+    {
+     "id": "app:Microsoft.ZuneVideo",
+     "nome": "Filmes e TV",
+     "desc": "Player de vídeo",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "alternativas": [
+      "vlc",
+      "mpchc"
+     ]
+    },
+    {
+     "id": "app:Microsoft.XboxApp",
+     "nome": "Xbox Console Companion",
+     "desc": "App antigo do Xbox",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "app:Microsoft.XboxGameOverlay",
+     "nome": "Xbox Game Overlay",
+     "desc": "Sobreposição em jogos",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "app:Microsoft.XboxGamingOverlay",
+     "nome": "Xbox Game Bar",
+     "desc": "Win+G e gravação de jogos",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "app:Microsoft.XboxSpeechToTextOverlay",
+     "nome": "Xbox Fala para Texto",
+     "desc": "Legenda de voz no Game Bar",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "app:Microsoft.Xbox.TCUI",
+     "nome": "Xbox TCUI",
+     "desc": "Telas de perfil do Xbox (alguns jogos da Store usam)",
+     "perfis": [
+      "light"
+     ],
+     "risco": 1
+    },
+    {
+     "id": "app:Microsoft.XboxIdentityProvider",
+     "nome": "Xbox Identity",
+     "desc": "Login Xbox nos jogos (Game Pass precisa)",
+     "perfis": [
+      "light"
+     ],
+     "risco": 1
+    },
+    {
+     "id": "app:Microsoft.WindowsCalculator",
+     "nome": "Calculadora",
+     "desc": "A calculadora do Windows",
+     "perfis": [
+      "light"
+     ],
+     "risco": 1,
+     "alternativas": [
+      "qalculate"
+     ]
+    },
+    {
+     "id": "app:Microsoft.Windows.Photos",
+     "nome": "Fotos",
+     "desc": "Visualizador de imagens padrão (instale o ImageGlass pelo painel)",
+     "perfis": [
+      "light"
+     ],
+     "risco": 1,
+     "alternativas": [
+      "imageglass",
+      "jpegview"
+     ]
+    },
+    {
+     "id": "app:Microsoft.ScreenSketch",
+     "nome": "Captura e Esboço",
+     "desc": "Print com Win+Shift+S",
+     "perfis": [
+      "light"
+     ],
+     "risco": 1,
+     "alternativas": [
+      "sharex"
+     ]
+    },
+    {
+     "id": "app:Microsoft.HEIFImageExtension",
+     "nome": "Extensão HEIF",
+     "desc": "Abre fotos .heic de iPhone",
+     "perfis": [
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "app:Microsoft.VP9VideoExtensions",
+     "nome": "Extensão VP9",
+     "desc": "Vídeos VP9 nos apps da Microsoft",
+     "perfis": [
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "app:Microsoft.WebMediaExtensions",
+     "nome": "Extensões de mídia web",
+     "desc": "OGG/Vorbis nos apps da Microsoft",
+     "perfis": [
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "app:Microsoft.WebpImageExtension",
+     "nome": "Extensão WebP",
+     "desc": "Miniaturas .webp no Explorer",
+     "perfis": [
+      "light"
+     ],
+     "risco": 1
+    },
+    {
+     "id": "app:Microsoft.StorePurchaseApp",
+     "nome": "Compras da Store",
+     "desc": "Tela de pagamento da Store",
+     "perfis": [
+      "light"
+     ],
+     "risco": 1
+    },
+    {
+     "id": "app:Microsoft.WindowsStore",
+     "nome": "Microsoft Store",
+     "desc": "A loja. Sem ela, apps da Store não instalam",
+     "perfis": [
+      "light"
+     ],
+     "risco": 2,
+     "alternativas": [
+      "store_volta"
+     ]
+    },
+    {
+     "id": "app:Microsoft.DesktopAppInstaller",
+     "nome": "Instalador de Apps (winget)",
+     "desc": "Instala .appx e o winget",
+     "perfis": [
+      "light"
+     ],
+     "risco": 1
+    }
+   ]
+  },
+  {
+   "grupo": "Apps escondidos do sistema",
+   "desc": "Ficam em Windows\\SystemApps e não aparecem pra desinstalar. Sai da ISO.",
+   "itens": [
+    {
+     "id": "sys:Microsoft.MicrosoftEdge_8wekyb3d8bbwe",
+     "nome": "Edge Legacy (antigo)",
+     "desc": "O Edge velho escondido no sistema",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "sys:Microsoft.MicrosoftEdgeDevToolsClient_8wekyb3d8bbwe",
+     "nome": "Ferramentas do Edge Legacy",
+     "desc": "DevTools do Edge antigo",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "sys:Microsoft.Windows.PeopleExperienceHost_cw5n1h2txyewy",
+     "nome": "Pessoas na barra",
+     "desc": "Contatos fixados na barra",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "sys:Microsoft.Windows.ParentalControls_cw5n1h2txyewy",
+     "nome": "Controle dos pais",
+     "desc": "Family Safety",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "sys:Microsoft.XboxGameCallableUI_cw5n1h2txyewy",
+     "nome": "Xbox Callable UI",
+     "desc": "Telas de Xbox chamadas por jogos",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "sys:Microsoft.Windows.NarratorQuickStart_8wekyb3d8bbwe",
+     "nome": "Narrador - início rápido",
+     "desc": "Tutorial do Narrador",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "sys:Microsoft.ECApp_8wekyb3d8bbwe",
+     "nome": "Controle com os olhos",
+     "desc": "Eye Control (rastreamento ocular)",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "sys:Microsoft.Windows.CallingShellApp_cw5n1h2txyewy",
+     "nome": "Chamadas pelo celular",
+     "desc": "Atender ligação do celular no PC",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "sys:Microsoft.Windows.ContentDeliveryManager_cw5n1h2txyewy",
+     "nome": "Entrega de conteúdo",
+     "desc": "Motor de apps sugeridos e Windows Spotlight",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 1
+    },
+    {
+     "id": "sys:Microsoft.BioEnrollment_cw5n1h2txyewy",
+     "nome": "Cadastro de biometria",
+     "desc": "Windows Hello: digital e rosto",
+     "perfis": [
+      "light"
+     ],
+     "risco": 1
+    },
+    {
+     "id": "sys:Microsoft.Windows.AssignedAccessLockApp_cw5n1h2txyewy",
+     "nome": "Acesso atribuído",
+     "desc": "Modo quiosque",
+     "perfis": [
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "sys:Microsoft.Windows.SecHealthUI_cw5n1h2txyewy",
+     "nome": "Central de Segurança (tela)",
+     "desc": "A janela 'Segurança do Windows'",
+     "perfis": [
+      "light"
+     ],
+     "risco": 1
+    },
+    {
+     "id": "sys:Microsoft.Windows.Apprep.ChxApp_cw5n1h2txyewy",
+     "nome": "SmartScreen (tela)",
+     "desc": "Aviso de 'app não reconhecido'",
+     "perfis": [
+      "light"
+     ],
+     "risco": 1
+    },
+    {
+     "id": "sys:Microsoft.AAD.BrokerPlugin_cw5n1h2txyewy",
+     "nome": "Login corporativo (Azure AD)",
+     "desc": "Conta de trabalho/escola",
+     "perfis": [
+      "light"
+     ],
+     "risco": 1
+    },
+    {
+     "id": "sys:Microsoft.Windows.CapturePicker_cw5n1h2txyewy",
+     "nome": "Seletor de captura",
+     "desc": "Escolher janela pra gravar (apps UWP)",
+     "perfis": [
+      "light"
+     ],
+     "risco": 1
+    },
+    {
+     "id": "sys:Microsoft.Windows.XGpuEjectDialog_cw5n1h2txyewy",
+     "nome": "Ejetar GPU externa",
+     "desc": "Aviso de GPU externa",
+     "perfis": [
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "sys:Microsoft.Windows.OOBENetworkCaptivePortal_cw5n1h2txyewy",
+     "nome": "Portal cativo na instalação",
+     "desc": "Wi-Fi de hotel durante a instalação",
+     "perfis": [
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "sys:Windows.CBSPreview_cw5n1h2txyewy",
+     "nome": "Pré-visualização CBS",
+     "desc": "Telas de demonstração",
+     "perfis": [
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "sys:Microsoft.Windows.Search_cw5n1h2txyewy",
+     "nome": "Caixa de pesquisa do Iniciar",
+     "desc": "A busca do menu Iniciar (sem ela, Win+S não abre nada)",
+     "perfis": [
+      "light"
+     ],
+     "risco": 2,
+     "alternativas": [
+      "everything"
+     ]
+    }
+   ]
+  },
+  {
+   "grupo": "Recursos do Windows (capabilities)",
+   "desc": "Componentes que dá pra arrancar da imagem.",
+   "itens": [
+    {
+     "id": "cap:Browser.InternetExplorer*",
+     "nome": "Internet Explorer",
+     "desc": "Navegador antigo",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "cap:Media.WindowsMediaPlayer*",
+     "nome": "Windows Media Player",
+     "desc": "Player antigo",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "alternativas": [
+      "vlc",
+      "mpchc"
+     ]
+    },
+    {
+     "id": "cap:Microsoft.Windows.WordPad*",
+     "nome": "WordPad",
+     "desc": "Editor de texto simples",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "alternativas": [
+      "onlyoffice",
+      "wordcraft"
+     ]
+    },
+    {
+     "id": "cap:Hello.Face*",
+     "nome": "Reconhecimento facial",
+     "desc": "Windows Hello com câmera IR",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "cap:MathRecognizer*",
+     "nome": "Reconhecedor de fórmulas",
+     "desc": "Escrever fórmula com caneta",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "cap:Print.Fax.Scan*",
+     "nome": "Fax e Scanner do Windows",
+     "desc": "App 'Fax e Scanner'",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "cap:App.StepsRecorder*",
+     "nome": "Gravador de Passos",
+     "desc": "Grava passos pra suporte",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "cap:App.Support.QuickAssist*",
+     "nome": "Assistência Rápida",
+     "desc": "Acesso remoto da Microsoft (golpistas adoram)",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "cap:Language.Handwriting*",
+     "nome": "Escrita à mão",
+     "desc": "Reconhecimento de caneta",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "cap:Language.Speech*",
+     "nome": "Reconhecimento de voz",
+     "desc": "Ditado e comandos de voz",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "cap:Language.TextToSpeech*",
+     "nome": "Vozes do Narrador",
+     "desc": "Leitura em voz alta",
+     "perfis": [
+      "light"
+     ],
+     "risco": 1
+    },
+    {
+     "id": "cap:Language.OCR*",
+     "nome": "OCR",
+     "desc": "Reconhecer texto em imagens (apps da Microsoft)",
+     "perfis": [
+      "light"
+     ],
+     "risco": 1
+    },
+    {
+     "id": "cap:Microsoft.Windows.PowerShell.ISE*",
+     "nome": "PowerShell ISE",
+     "desc": "Editor antigo de scripts",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "cap:OneCoreUAP.OneSync*",
+     "nome": "Sincronização Email/Calendário",
+     "desc": "Sincroniza apps de email",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "cap:Print.Management.Console*",
+     "nome": "Gerenciamento de impressão",
+     "desc": "Console de servidores de impressão",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "cap:OpenSSH.Client*",
+     "nome": "Cliente OpenSSH",
+     "desc": "Comando ssh no terminal",
+     "perfis": [
+      "light"
+     ],
+     "risco": 1
+    },
+    {
+     "id": "cap:Microsoft.Windows.MSPaint*",
+     "nome": "Paint clássico",
+     "desc": "O mspaint.exe",
+     "perfis": [
+      "light"
+     ],
+     "risco": 1,
+     "alternativas": [
+      "pinta"
+     ]
+    },
+    {
+     "id": "cap:Microsoft.Windows.Notepad*",
+     "nome": "Bloco de Notas",
+     "desc": "O notepad.exe (instale o Notepad++ pelo painel)",
+     "perfis": [
+      "light"
+     ],
+     "risco": 1,
+     "alternativas": [
+      "notepadpp"
+     ]
+    },
+    {
+     "id": "cap:DirectX.Configuration.Database*",
+     "nome": "Banco de configuração do DirectX",
+     "desc": "Ajustes de compatibilidade de jogos antigos",
+     "perfis": [
+      "light"
+     ],
+     "risco": 1
+    }
+   ]
+  },
+  {
+   "grupo": "Recursos opcionais (features)",
+   "desc": "Recursos ligados de fábrica que quase ninguém usa.",
+   "itens": [
+    {
+     "id": "feat:Internet-Explorer-Optional-amd64",
+     "nome": "Internet Explorer (recurso)",
+     "desc": "Restos do IE",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "feat:WindowsMediaPlayer",
+     "nome": "Windows Media Player (recurso)",
+     "desc": "Player antigo",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "feat:MediaPlayback",
+     "nome": "Reprodução de mídia antiga",
+     "desc": "Base do Media Player",
+     "perfis": [
+      "light"
+     ],
+     "risco": 1
+    },
+    {
+     "id": "feat:WorkFolders-Client",
+     "nome": "Pastas de Trabalho",
+     "desc": "Sincronização corporativa",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "feat:Printing-XPSServices-Features",
+     "nome": "Impressora XPS",
+     "desc": "Imprimir em .xps",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "feat:FaxServicesClientPackage",
+     "nome": "Fax",
+     "desc": "Serviço de fax",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "feat:MicrosoftWindowsPowerShellV2Root",
+     "nome": "PowerShell 2.0",
+     "desc": "Versão velha e insegura do PowerShell",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "feat:MicrosoftWindowsPowerShellV2",
+     "nome": "PowerShell 2.0 (motor)",
+     "desc": "Versão velha e insegura",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "feat:SMB1Protocol",
+     "nome": "SMB 1.0",
+     "desc": "Compartilhamento antigo (porta do WannaCry)",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "feat:MSRDC-Infrastructure",
+     "nome": "Compressão diferencial remota",
+     "desc": "Usada por DFS de servidor",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "feat:Printing-Foundation-InternetPrinting-Client",
+     "nome": "Impressão pela internet",
+     "desc": "IPP antigo",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "feat:Printing-PrintToPDFServices-Features",
+     "nome": "Imprimir como PDF",
+     "desc": "Impressora 'Microsoft Print to PDF'",
+     "perfis": [
+      "light"
+     ],
+     "risco": 1,
+     "alternativas": [
+      "sumatra"
+     ]
+    },
+    {
+     "id": "feat:SearchEngine-Client-Package",
+     "nome": "Indexador do Windows Search",
+     "desc": "Indexa arquivos pra busca rápida",
+     "perfis": [
+      "light"
+     ],
+     "risco": 1,
+     "alternativas": [
+      "everything"
+     ]
+    },
+    {
+     "id": "feat:SmbDirect",
+     "nome": "SMB Direct",
+     "desc": "Rede RDMA de servidor",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0
+    },
+    {
+     "id": "feat:Printing-Foundation-Features",
+     "nome": "Base de impressão",
+     "desc": "Recursos de impressão (impressoras USB continuam com driver próprio)",
+     "perfis": [
+      "light"
+     ],
+     "risco": 2
+    }
+   ]
+  },
+  {
+   "grupo": "Serviços em segundo plano",
+   "desc": "Desligados (Desabilitado). Dá pra religar pelo painel.",
+   "itens": [
+    {
+     "id": "x:svc_diagtrack",
+     "nome": "Telemetria (DiagTrack)",
+     "desc": "Envia dados de uso pra Microsoft",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "svc": [
+      [
+       "DiagTrack",
+       2
+      ],
+      [
+       "dmwappushservice",
+       3
+      ]
+     ],
+     "tarefas": []
+    },
+    {
+     "id": "x:svc_diaghub",
+     "nome": "Coletor de diagnóstico",
+     "desc": "Hub de diagnóstico do Visual Studio/Windows",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "svc": [
+      [
+       "diagnosticshub.standardcollector.service",
+       3
+      ]
+     ],
+     "tarefas": []
+    },
+    {
+     "id": "x:svc_wer",
+     "nome": "Relatório de erros",
+     "desc": "Manda os travamentos pra Microsoft",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "svc": [
+      [
+       "WerSvc",
+       3
+      ],
+      [
+       "wercplsupport",
+       3
+      ]
+     ],
+     "tarefas": []
+    },
+    {
+     "id": "x:svc_retail",
+     "nome": "Modo demonstração de loja",
+     "desc": "Usado em PC de vitrine",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "svc": [
+      [
+       "RetailDemo",
+       3
+      ]
+     ],
+     "tarefas": []
+    },
+    {
+     "id": "x:svc_maps",
+     "nome": "Mapas baixados",
+     "desc": "Atualiza mapas offline",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "svc": [
+      [
+       "MapsBroker",
+       2
+      ]
+     ],
+     "tarefas": []
+    },
+    {
+     "id": "x:svc_insider",
+     "nome": "Programa Insider",
+     "desc": "Builds de teste",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "svc": [
+      [
+       "wisvc",
+       3
+      ]
+     ],
+     "tarefas": []
+    },
+    {
+     "id": "x:svc_xbox",
+     "nome": "Serviços do Xbox",
+     "desc": "Login, saves na nuvem e rede do Xbox",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 1,
+     "svc": [
+      [
+       "XblAuthManager",
+       3
+      ],
+      [
+       "XblGameSave",
+       3
+      ],
+      [
+       "XboxNetApiSvc",
+       3
+      ],
+      [
+       "XboxGipSvc",
+       3
+      ]
+     ],
+     "tarefas": []
+    },
+    {
+     "id": "x:svc_fax",
+     "nome": "Fax",
+     "desc": "Serviço de fax",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "svc": [
+      [
+       "Fax",
+       3
+      ]
+     ],
+     "tarefas": []
+    },
+    {
+     "id": "x:svc_remotereg",
+     "nome": "Registro remoto",
+     "desc": "Editar o registro deste PC pela rede",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "svc": [
+      [
+       "RemoteRegistry",
+       4
+      ]
+     ],
+     "tarefas": []
+    },
+    {
+     "id": "x:svc_phone",
+     "nome": "Telefonia",
+     "desc": "Chamadas pelo celular",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "svc": [
+      [
+       "PhoneSvc",
+       3
+      ],
+      [
+       "TapiSrv",
+       3
+      ]
+     ],
+     "tarefas": []
+    },
+    {
+     "id": "x:svc_wmpnet",
+     "nome": "Compartilhamento do Media Player",
+     "desc": "DLNA do Media Player",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "svc": [
+      [
+       "WMPNetworkSvc",
+       3
+      ]
+     ],
+     "tarefas": []
+    },
+    {
+     "id": "x:svc_lfsvc",
+     "nome": "Localização",
+     "desc": "GPS/localização pros apps",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 1,
+     "svc": [
+      [
+       "lfsvc",
+       3
+      ]
+     ],
+     "tarefas": []
+    },
+    {
+     "id": "x:svc_sensor",
+     "nome": "Sensores",
+     "desc": "Acelerômetro, luz ambiente (notebook 2 em 1)",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 1,
+     "svc": [
+      [
+       "SensorService",
+       3
+      ],
+      [
+       "SensrSvc",
+       3
+      ],
+      [
+       "SensorDataService",
+       3
+      ]
+     ],
+     "tarefas": []
+    },
+    {
+     "id": "x:svc_wallet",
+     "nome": "Pagamentos e NFC",
+     "desc": "Carteira e NFC",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "svc": [
+      [
+       "SEMgrSvc",
+       3
+      ],
+      [
+       "WalletService",
+       3
+      ]
+     ],
+     "tarefas": []
+    },
+    {
+     "id": "x:svc_parental",
+     "nome": "Controle dos pais (serviço)",
+     "desc": "Family Safety",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "svc": [
+      [
+       "WpcMonSvc",
+       3
+      ]
+     ],
+     "tarefas": []
+    },
+    {
+     "id": "x:svc_trkwks",
+     "nome": "Rastreio de atalhos (rede)",
+     "desc": "Conserta atalhos para arquivos de rede",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "svc": [
+      [
+       "TrkWks",
+       2
+      ]
+     ],
+     "tarefas": []
+    },
+    {
+     "id": "x:svc_pca",
+     "nome": "Assistente de compatibilidade",
+     "desc": "Aquela janela 'este programa pode não ter instalado certo'",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 1,
+     "svc": [
+      [
+       "PcaSvc",
+       2
+      ]
+     ],
+     "tarefas": []
+    },
+    {
+     "id": "x:svc_hotspot",
+     "nome": "Ponto de acesso móvel",
+     "desc": "Transformar o PC em roteador Wi-Fi",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 1,
+     "svc": [
+      [
+       "icssvc",
+       3
+      ]
+     ],
+     "tarefas": []
+    },
+    {
+     "id": "x:svc_ajrouter",
+     "nome": "AllJoyn",
+     "desc": "Internet das coisas antiga",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "svc": [
+      [
+       "AJRouter",
+       3
+      ]
+     ],
+     "tarefas": []
+    },
+    {
+     "id": "x:svc_alg",
+     "nome": "Gateway da camada de aplicativo",
+     "desc": "Firewall de terceiros antigos",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "svc": [
+      [
+       "ALG",
+       3
+      ]
+     ],
+     "tarefas": []
+    },
+    {
+     "id": "x:svc_nettcp",
+     "nome": "Compartilhamento de porta Net.Tcp",
+     "desc": "Usado por servidores WCF",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "svc": [
+      [
+       "NetTcpPortSharing",
+       4
+      ]
+     ],
+     "tarefas": []
+    },
+    {
+     "id": "x:svc_smartcard",
+     "nome": "Cartão inteligente",
+     "desc": "Leitor de smart card / certificado A3",
+     "perfis": [
+      "light"
+     ],
+     "risco": 1,
+     "svc": [
+      [
+       "SCardSvr",
+       3
+      ],
+      [
+       "ScDeviceEnum",
+       3
+      ],
+      [
+       "SCPolicySvc",
+       3
+      ],
+      [
+       "CertPropSvc",
+       3
+      ]
+     ],
+     "tarefas": []
+    },
+    {
+     "id": "x:svc_biometria",
+     "nome": "Biometria",
+     "desc": "Leitor de digital / Windows Hello",
+     "perfis": [
+      "light"
+     ],
+     "risco": 1,
+     "svc": [
+      [
+       "WbioSrvc",
+       3
+      ]
+     ],
+     "tarefas": []
+    },
+    {
+     "id": "x:svc_sysmain",
+     "nome": "SysMain (Superfetch)",
+     "desc": "Pré-carrega apps na RAM. Em HD ajuda; em SSD não faz diferença",
+     "perfis": [
+      "light"
+     ],
+     "risco": 1,
+     "svc": [
+      [
+       "SysMain",
+       2
+      ]
+     ],
+     "tarefas": []
+    },
+    {
+     "id": "x:svc_wsearch",
+     "nome": "Indexador de pesquisa",
+     "desc": "Indexa arquivos. Sem ele a busca fica lenta, mas funciona",
+     "perfis": [
+      "light"
+     ],
+     "risco": 1,
+     "svc": [
+      [
+       "WSearch",
+       2
+      ]
+     ],
+     "tarefas": [],
+     "alternativas": [
+      "everything"
+     ]
+    },
+    {
+     "id": "x:svc_diagpol",
+     "nome": "Diagnóstico de problemas",
+     "desc": "Solucionador de problemas automático",
+     "perfis": [
+      "light"
+     ],
+     "risco": 1,
+     "svc": [
+      [
+       "DPS",
+       2
+      ],
+      [
+       "WdiServiceHost",
+       3
+      ],
+      [
+       "WdiSystemHost",
+       3
+      ]
+     ],
+     "tarefas": []
+    },
+    {
+     "id": "x:svc_ipv6help",
+     "nome": "Auxiliar de IP (IPv6)",
+     "desc": "Túneis IPv6 antigos (Teredo/6to4)",
+     "perfis": [
+      "light"
+     ],
+     "risco": 1,
+     "svc": [
+      [
+       "iphlpsvc",
+       2
+      ]
+     ],
+     "tarefas": []
+    },
+    {
+     "id": "x:svc_offlinefiles",
+     "nome": "Arquivos offline",
+     "desc": "Pastas de rede offline",
+     "perfis": [
+      "light"
+     ],
+     "risco": 0,
+     "svc": [
+      [
+       "CscService",
+       3
+      ]
+     ],
+     "tarefas": []
+    },
+    {
+     "id": "x:svc_scanner",
+     "nome": "Aquisição de imagens (scanner)",
+     "desc": "Scanner e câmera via WIA",
+     "perfis": [
+      "light"
+     ],
+     "risco": 1,
+     "svc": [
+      [
+       "stisvc",
+       3
+      ]
+     ],
+     "tarefas": []
+    },
+    {
+     "id": "x:svc_spooler",
+     "nome": "Impressão (spooler)",
+     "desc": "Sem ele NENHUMA impressora funciona",
+     "perfis": [
+      "light"
+     ],
+     "risco": 2,
+     "svc": [
+      [
+       "Spooler",
+       2
+      ],
+      [
+       "PrintNotify",
+       3
+      ]
+     ],
+     "tarefas": []
+    },
+    {
+     "id": "x:svc_msaccount",
+     "nome": "Conta Microsoft (serviço)",
+     "desc": "Login com conta Microsoft. A Store e o Game Pass precisam",
+     "perfis": [
+      "light"
+     ],
+     "risco": 2,
+     "svc": [
+      [
+       "wlidsvc",
+       3
+      ]
+     ],
+     "tarefas": []
+    },
+    {
+     "id": "x:svc_netlogon_lmhosts",
+     "nome": "NetBIOS (lmhosts)",
+     "desc": "Rede Windows antiga",
+     "perfis": [
+      "light"
+     ],
+     "risco": 1,
+     "svc": [
+      [
+       "lmhosts",
+       3
+      ]
+     ],
+     "tarefas": []
+    },
+    {
+     "id": "x:svc_bluetooth",
+     "nome": "Bluetooth",
+     "desc": "Fone, controle e mouse Bluetooth param",
+     "perfis": [
+      "light"
+     ],
+     "risco": 2,
+     "svc": [
+      [
+       "bthserv",
+       3
+      ],
+      [
+       "BTAGService",
+       3
+      ],
+      [
+       "BthAvctpSvc",
+       3
+      ]
+     ],
+     "tarefas": []
+    }
+   ]
+  },
+  {
+   "grupo": "Tarefas agendadas",
+   "desc": "Tarefas que acordam sozinhas pra coletar dados.",
+   "itens": [
+    {
+     "id": "x:tf_telemetria",
+     "nome": "Tarefas de telemetria",
+     "desc": "Appraiser, CEIP, ProgramDataUpdater, Autochk, DiskDiagnostic",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "tarefas": [
+      "Microsoft\\Windows\\Application Experience\\Microsoft Compatibility Appraiser",
+      "Microsoft\\Windows\\Application Experience\\ProgramDataUpdater",
+      "Microsoft\\Windows\\Application Experience\\StartupAppTask",
+      "Microsoft\\Windows\\Application Experience\\PcaPatchDbTask",
+      "Microsoft\\Windows\\Customer Experience Improvement Program\\Consolidator",
+      "Microsoft\\Windows\\Customer Experience Improvement Program\\UsbCeip",
+      "Microsoft\\Windows\\Customer Experience Improvement Program\\KernelCeipTask",
+      "Microsoft\\Windows\\Autochk\\Proxy",
+      "Microsoft\\Windows\\DiskDiagnostic\\Microsoft-Windows-DiskDiagnosticDataCollector",
+      "Microsoft\\Windows\\Feedback\\Siuf\\DmClient",
+      "Microsoft\\Windows\\Feedback\\Siuf\\DmClientOnScenarioDownload",
+      "Microsoft\\Windows\\Windows Error Reporting\\QueueReporting",
+      "Microsoft\\Windows\\Device Information\\Device",
+      "Microsoft\\Windows\\Device Information\\Device User",
+      "Microsoft\\Windows\\Flighting\\FeatureConfig\\ReconcileFeatures",
+      "Microsoft\\Windows\\Flighting\\OneSettings\\RefreshCache",
+      "Microsoft\\Windows\\NetTrace\\GatherNetworkInfo",
+      "Microsoft\\Windows\\Power Efficiency Diagnostics\\AnalyzeSystem",
+      "Microsoft\\Windows\\DiskFootprint\\Diagnostics",
+      "Microsoft\\Windows\\Diagnosis\\Scheduled"
+     ]
+    },
+    {
+     "id": "x:tf_mapas",
+     "nome": "Tarefas de mapas",
+     "desc": "Atualização de mapas",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "tarefas": [
+      "Microsoft\\Windows\\Maps\\MapsUpdateTask",
+      "Microsoft\\Windows\\Maps\\MapsToastTask"
+     ]
+    },
+    {
+     "id": "x:tf_cloud",
+     "nome": "Tarefa de experiência na nuvem",
+     "desc": "CloudExperienceHost",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "tarefas": [
+      "Microsoft\\Windows\\CloudExperienceHost\\CreateObjectTask"
+     ]
+    },
+    {
+     "id": "x:tf_family",
+     "nome": "Tarefas do Family Safety",
+     "desc": "Monitoramento familiar",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "tarefas": [
+      "Microsoft\\Windows\\Shell\\FamilySafetyMonitor",
+      "Microsoft\\Windows\\Shell\\FamilySafetyRefreshTask"
+     ]
+    },
+    {
+     "id": "x:tf_xbox",
+     "nome": "Tarefa de saves do Xbox",
+     "desc": "Sincroniza saves do Xbox",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "tarefas": [
+      "Microsoft\\Windows\\XblGameSave\\XblGameSaveTask"
+     ]
+    },
+    {
+     "id": "x:tf_location",
+     "nome": "Tarefas de localização",
+     "desc": "Notificação de localização",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "tarefas": [
+      "Microsoft\\Windows\\Location\\Notifications",
+      "Microsoft\\Windows\\Location\\WindowsActionDialog"
+     ]
+    },
+    {
+     "id": "x:tf_speech",
+     "nome": "Download de modelo de voz",
+     "desc": "Baixa modelos de fala",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "tarefas": [
+      "Microsoft\\Windows\\Speech\\SpeechModelDownloadTask"
+     ]
+    },
+    {
+     "id": "x:tf_retail",
+     "nome": "Limpeza do modo loja",
+     "desc": "Retail Demo",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "tarefas": [
+      "Microsoft\\Windows\\RetailDemo\\CleanupOfflineContent"
+     ]
+    },
+    {
+     "id": "x:tf_offline",
+     "nome": "Arquivos offline e Work Folders",
+     "desc": "Sincronização corporativa",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "tarefas": [
+      "Microsoft\\Windows\\Offline Files\\Background Synchronization",
+      "Microsoft\\Windows\\Offline Files\\Logon Synchronization",
+      "Microsoft\\Windows\\Work Folders\\Work Folders Logon Synchronization",
+      "Microsoft\\Windows\\Work Folders\\Work Folders Maintenance Work"
+     ]
+    },
+    {
+     "id": "x:tf_winsat",
+     "nome": "Avaliação de desempenho (WinSAT)",
+     "desc": "Mede o PC de tempos em tempos",
+     "perfis": [
+      "light"
+     ],
+     "risco": 0,
+     "tarefas": [
+      "Microsoft\\Windows\\Maintenance\\WinSAT"
+     ]
+    },
+    {
+     "id": "x:tf_mui",
+     "nome": "Limpeza de idiomas",
+     "desc": "LPRemove",
+     "perfis": [
+      "light"
+     ],
+     "risco": 0,
+     "tarefas": [
+      "Microsoft\\Windows\\MUI\\LPRemove"
+     ]
+    },
+    {
+     "id": "x:tf_licenca",
+     "nome": "Validação de licença da Store",
+     "desc": "Clip\\License Validation (Store precisa)",
+     "perfis": [
+      "light"
+     ],
+     "risco": 1,
+     "tarefas": [
+      "Microsoft\\Windows\\Clip\\License Validation"
+     ]
+    }
+   ]
+  },
+  {
+   "grupo": "Privacidade e propaganda",
+   "desc": "O que fica conversando com a Microsoft.",
+   "itens": [
+    {
+     "id": "x:telemetria",
+     "nome": "Telemetria no mínimo",
+     "desc": "Políticas de coleta de dados no zero",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows\\DataCollection",
+       "AllowTelemetry",
+       0,
+       "DWORD",
+       null
+      ],
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows\\DataCollection",
+       "DoNotShowFeedbackNotifications",
+       1,
+       "DWORD",
+       null
+      ],
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows\\DataCollection",
+       "AllowDeviceNameInTelemetry",
+       0,
+       "DWORD",
+       null
+      ],
+      [
+       "SOFT",
+       "Microsoft\\Windows\\CurrentVersion\\Policies\\DataCollection",
+       "AllowTelemetry",
+       0,
+       "DWORD",
+       null
+      ],
+      [
+       "SOFT",
+       "Policies\\Microsoft\\SQMClient\\Windows",
+       "CEIPEnable",
+       0,
+       "DWORD",
+       null
+      ],
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows\\AppCompat",
+       "AITEnable",
+       0,
+       "DWORD",
+       null
+      ],
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows\\AppCompat",
+       "DisableInventory",
+       1,
+       "DWORD",
+       null
+      ],
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows\\AppCompat",
+       "DisableUAR",
+       1,
+       "DWORD",
+       null
+      ],
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows\\Windows Error Reporting",
+       "Disabled",
+       1,
+       "DWORD",
+       null
+      ],
+      [
+       "USER",
+       "Software\\Microsoft\\Siuf\\Rules",
+       "NumberOfSIUFInPeriod",
+       0,
+       "DWORD",
+       null
+      ]
+     ]
+    },
+    {
+     "id": "x:anuncio_id",
+     "nome": "ID de propaganda desligado",
+     "desc": "Apps não montam perfil de anúncio",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows\\AdvertisingInfo",
+       "DisabledByGroupPolicy",
+       1,
+       "DWORD",
+       null
+      ],
+      [
+       "USER",
+       "Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo",
+       "Enabled",
+       0,
+       "DWORD",
+       1
+      ]
+     ]
+    },
+    {
+     "id": "x:propaganda",
+     "nome": "Sem apps sugeridos e propagandas",
+     "desc": "Nada de Candy Crush instalando sozinho, dicas e sugestões",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows\\CloudContent",
+       "DisableWindowsConsumerFeatures",
+       1,
+       "DWORD",
+       null
+      ],
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows\\CloudContent",
+       "DisableSoftLanding",
+       1,
+       "DWORD",
+       null
+      ],
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows\\CloudContent",
+       "DisableCloudOptimizedContent",
+       1,
+       "DWORD",
+       null
+      ],
+      [
+       "USER",
+       "Software\\Policies\\Microsoft\\Windows\\CloudContent",
+       "DisableTailoredExperiencesWithDiagnosticData",
+       1,
+       "DWORD",
+       null
+      ],
+      [
+       "USER",
+       "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+       "SilentInstalledAppsEnabled",
+       0,
+       "DWORD",
+       1
+      ],
+      [
+       "USER",
+       "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+       "SystemPaneSuggestionsEnabled",
+       0,
+       "DWORD",
+       1
+      ],
+      [
+       "USER",
+       "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+       "PreInstalledAppsEnabled",
+       0,
+       "DWORD",
+       1
+      ],
+      [
+       "USER",
+       "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+       "PreInstalledAppsEverEnabled",
+       0,
+       "DWORD",
+       1
+      ],
+      [
+       "USER",
+       "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+       "OemPreInstalledAppsEnabled",
+       0,
+       "DWORD",
+       1
+      ],
+      [
+       "USER",
+       "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+       "SoftLandingEnabled",
+       0,
+       "DWORD",
+       1
+      ],
+      [
+       "USER",
+       "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+       "ContentDeliveryAllowed",
+       0,
+       "DWORD",
+       1
+      ],
+      [
+       "USER",
+       "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+       "SubscribedContentEnabled",
+       0,
+       "DWORD",
+       1
+      ],
+      [
+       "USER",
+       "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+       "SubscribedContent-338387Enabled",
+       0,
+       "DWORD",
+       1
+      ],
+      [
+       "USER",
+       "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+       "SubscribedContent-338388Enabled",
+       0,
+       "DWORD",
+       1
+      ],
+      [
+       "USER",
+       "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+       "SubscribedContent-338389Enabled",
+       0,
+       "DWORD",
+       1
+      ],
+      [
+       "USER",
+       "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+       "SubscribedContent-338393Enabled",
+       0,
+       "DWORD",
+       1
+      ],
+      [
+       "USER",
+       "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+       "SubscribedContent-353694Enabled",
+       0,
+       "DWORD",
+       1
+      ],
+      [
+       "USER",
+       "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+       "SubscribedContent-353696Enabled",
+       0,
+       "DWORD",
+       1
+      ],
+      [
+       "USER",
+       "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+       "SubscribedContent-310093Enabled",
+       0,
+       "DWORD",
+       1
+      ],
+      [
+       "USER",
+       "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+       "RotatingLockScreenEnabled",
+       0,
+       "DWORD",
+       1
+      ],
+      [
+       "USER",
+       "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+       "RotatingLockScreenOverlayEnabled",
+       0,
+       "DWORD",
+       1
+      ],
+      [
+       "USER",
+       "Software\\Microsoft\\Windows\\CurrentVersion\\UserProfileEngagement",
+       "ScoobeSystemSettingEnabled",
+       0,
+       "DWORD",
+       1
+      ]
+     ]
+    },
+    {
+     "id": "x:cortana",
+     "nome": "Cortana bloqueada",
+     "desc": "Desliga a Cortana por política",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows\\Windows Search",
+       "AllowCortana",
+       0,
+       "DWORD",
+       null
+      ],
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows\\Windows Search",
+       "AllowCortanaAboveLock",
+       0,
+       "DWORD",
+       null
+      ],
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows\\Windows Search",
+       "AllowCloudSearch",
+       0,
+       "DWORD",
+       null
+      ]
+     ]
+    },
+    {
+     "id": "x:bing",
+     "nome": "Busca sem Bing",
+     "desc": "O Iniciar procura só no PC",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows\\Windows Search",
+       "DisableWebSearch",
+       1,
+       "DWORD",
+       null
+      ],
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows\\Windows Search",
+       "ConnectedSearchUseWeb",
+       0,
+       "DWORD",
+       null
+      ],
+      [
+       "USER",
+       "Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+       "BingSearchEnabled",
+       0,
+       "DWORD",
+       1
+      ],
+      [
+       "USER",
+       "Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+       "CortanaConsent",
+       0,
+       "DWORD",
+       1
+      ],
+      [
+       "USER",
+       "Software\\Policies\\Microsoft\\Windows\\Explorer",
+       "DisableSearchBoxSuggestions",
+       1,
+       "DWORD",
+       null
+      ]
+     ]
+    },
+    {
+     "id": "x:atividades",
+     "nome": "Sem histórico de atividades",
+     "desc": "Linha do tempo (Win+Tab) não guarda nada",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows\\System",
+       "EnableActivityFeed",
+       0,
+       "DWORD",
+       null
+      ],
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows\\System",
+       "PublishUserActivities",
+       0,
+       "DWORD",
+       null
+      ],
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows\\System",
+       "UploadUserActivities",
+       0,
+       "DWORD",
+       null
+      ]
+     ]
+    },
+    {
+     "id": "x:digitacao",
+     "nome": "Sem coleta de digitação e escrita",
+     "desc": "O teclado não aprende pra Microsoft",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "USER",
+       "Software\\Microsoft\\InputPersonalization",
+       "RestrictImplicitInkCollection",
+       1,
+       "DWORD",
+       0
+      ],
+      [
+       "USER",
+       "Software\\Microsoft\\InputPersonalization",
+       "RestrictImplicitTextCollection",
+       1,
+       "DWORD",
+       0
+      ],
+      [
+       "USER",
+       "Software\\Microsoft\\InputPersonalization\\TrainedDataStore",
+       "HarvestContacts",
+       0,
+       "DWORD",
+       1
+      ],
+      [
+       "USER",
+       "Software\\Microsoft\\Personalization\\Settings",
+       "AcceptedPrivacyPolicy",
+       0,
+       "DWORD",
+       1
+      ],
+      [
+       "SOFT",
+       "Policies\\Microsoft\\InputPersonalization",
+       "AllowInputPersonalization",
+       0,
+       "DWORD",
+       null
+      ]
+     ]
+    },
+    {
+     "id": "x:fala_online",
+     "nome": "Sem reconhecimento de fala online",
+     "desc": "Voz não vai pra nuvem",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "USER",
+       "Software\\Microsoft\\Speech_OneCore\\Settings\\OnlineSpeechPrivacy",
+       "HasAccepted",
+       0,
+       "DWORD",
+       1
+      ]
+     ]
+    },
+    {
+     "id": "x:feedback",
+     "nome": "Sem pedidos de feedback",
+     "desc": "Nada de 'avalie o Windows'",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "USER",
+       "Software\\Microsoft\\Siuf\\Rules",
+       "PeriodInNanoSeconds",
+       0,
+       "DWORD",
+       null
+      ]
+     ]
+    },
+    {
+     "id": "x:localizacao",
+     "nome": "Localização desligada",
+     "desc": "Nenhum app sabe onde você está",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 1,
+     "reg": [
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows\\LocationAndSensors",
+       "DisableLocation",
+       1,
+       "DWORD",
+       null
+      ],
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows\\LocationAndSensors",
+       "DisableWindowsLocationProvider",
+       1,
+       "DWORD",
+       null
+      ],
+      [
+       "SOFT",
+       "Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\location",
+       "Value",
+       "Deny",
+       "SZ",
+       "Allow"
+      ]
+     ]
+    },
+    {
+     "id": "x:apps_fundo",
+     "nome": "Apps da Store sem rodar em segundo plano",
+     "desc": "Economiza RAM e bateria",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 1,
+     "reg": [
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows\\AppPrivacy",
+       "LetAppsRunInBackground",
+       2,
+       "DWORD",
+       null
+      ],
+      [
+       "USER",
+       "Software\\Microsoft\\Windows\\CurrentVersion\\BackgroundAccessApplications",
+       "GlobalUserDisabled",
+       1,
+       "DWORD",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "x:sync",
+     "nome": "Sem sincronizar configurações",
+     "desc": "Tema/senhas não sobem pra conta Microsoft",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows\\SettingSync",
+       "DisableSettingSync",
+       2,
+       "DWORD",
+       null
+      ],
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows\\SettingSync",
+       "DisableSettingSyncUserOverride",
+       1,
+       "DWORD",
+       null
+      ]
+     ]
+    },
+    {
+     "id": "x:clipboard_nuvem",
+     "nome": "Área de transferência sem nuvem",
+     "desc": "Ctrl+C não sobe pra nuvem (o histórico Win+V continua)",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows\\System",
+       "AllowCrossDeviceClipboard",
+       0,
+       "DWORD",
+       null
+      ]
+     ]
+    },
+    {
+     "id": "x:wifisense",
+     "nome": "Sem Wi-Fi Sense",
+     "desc": "Não compartilha senha de Wi-Fi",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "SOFT",
+       "Microsoft\\PolicyManager\\default\\WiFi\\AllowWiFiHotSpotReporting",
+       "value",
+       0,
+       "DWORD",
+       null
+      ],
+      [
+       "SOFT",
+       "Microsoft\\PolicyManager\\default\\WiFi\\AllowAutoConnectToWiFiSenseHotspots",
+       "value",
+       0,
+       "DWORD",
+       null
+      ]
+     ]
+    },
+    {
+     "id": "x:inventario",
+     "nome": "Sem inventário de apps",
+     "desc": "Não manda lista de programas instalados",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows\\AppCompat",
+       "DisableInventory",
+       1,
+       "DWORD",
+       null
+      ]
+     ]
+    },
+    {
+     "id": "x:mapas_auto",
+     "nome": "Sem atualização automática de mapas",
+     "desc": "",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "SYS",
+       "Maps",
+       "AutoUpdateEnabled",
+       0,
+       "DWORD",
+       1
+      ]
+     ]
+    },
+    {
+     "id": "x:kms_telemetria",
+     "nome": "Sem envio de dados de ativação (KMS)",
+     "desc": "Client Telemetry do KMS",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows NT\\CurrentVersion\\Software Protection Platform",
+       "NoGenTicket",
+       1,
+       "DWORD",
+       null
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "grupo": "Visual e barra de tarefas",
+   "desc": "",
+   "itens": [
+    {
+     "id": "x:noticias",
+     "nome": "Sem Notícias e Interesses",
+     "desc": "Aquele clima/notícias da barra",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows\\Windows Feeds",
+       "EnableFeeds",
+       0,
+       "DWORD",
+       null
+      ],
+      [
+       "USER",
+       "Software\\Microsoft\\Windows\\CurrentVersion\\Feeds",
+       "ShellFeedsTaskbarViewMode",
+       2,
+       "DWORD",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "x:meetnow",
+     "nome": "Sem Reunir Agora",
+     "desc": "Ícone do Skype na bandeja",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "SOFT",
+       "Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+       "HideSCAMeetNow",
+       1,
+       "DWORD",
+       null
+      ],
+      [
+       "USER",
+       "Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+       "HideSCAMeetNow",
+       1,
+       "DWORD",
+       null
+      ]
+     ]
+    },
+    {
+     "id": "x:barra",
+     "nome": "Barra de tarefas limpa",
+     "desc": "Sem botão da Cortana, Visão de Tarefas e Pessoas; busca vira ícone",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "USER",
+       "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+       "ShowCortanaButton",
+       0,
+       "DWORD",
+       1
+      ],
+      [
+       "USER",
+       "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+       "ShowTaskViewButton",
+       0,
+       "DWORD",
+       1
+      ],
+      [
+       "USER",
+       "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\People",
+       "PeopleBand",
+       0,
+       "DWORD",
+       1
+      ],
+      [
+       "USER",
+       "Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+       "SearchboxTaskbarMode",
+       1,
+       "DWORD",
+       2
+      ]
+     ]
+    },
+    {
+     "id": "x:busca_some",
+     "nome": "Busca escondida da barra",
+     "desc": "Nem o ícone da lupa (Win+S ainda abre)",
+     "perfis": [
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "USER",
+       "Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+       "SearchboxTaskbarMode",
+       0,
+       "DWORD",
+       2
+      ]
+     ]
+    },
+    {
+     "id": "x:extensoes",
+     "nome": "Mostrar extensões de arquivo",
+     "desc": ".exe, .pdf, .jpg sempre visíveis",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "USER",
+       "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+       "HideFileExt",
+       0,
+       "DWORD",
+       1
+      ]
+     ]
+    },
+    {
+     "id": "x:ocultos",
+     "nome": "Mostrar arquivos ocultos",
+     "desc": "Pastas como AppData aparecem",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "USER",
+       "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+       "Hidden",
+       1,
+       "DWORD",
+       2
+      ]
+     ]
+    },
+    {
+     "id": "x:este_pc",
+     "nome": "Explorer abre em 'Este Computador'",
+     "desc": "Em vez do Acesso Rápido",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "USER",
+       "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+       "LaunchTo",
+       1,
+       "DWORD",
+       2
+      ]
+     ]
+    },
+    {
+     "id": "x:acesso_rapido",
+     "nome": "Acesso rápido sem recentes",
+     "desc": "Não mostra arquivos usados recentemente",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "USER",
+       "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+       "ShowRecent",
+       0,
+       "DWORD",
+       1
+      ],
+      [
+       "USER",
+       "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+       "ShowFrequent",
+       0,
+       "DWORD",
+       1
+      ]
+     ]
+    },
+    {
+     "id": "x:objetos3d",
+     "nome": "Sem a pasta Objetos 3D",
+     "desc": "Some do 'Este Computador'",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "especial": "objetos3d"
+    },
+    {
+     "id": "x:escuro",
+     "nome": "Tema escuro",
+     "desc": "Windows e apps no modo escuro",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "USER",
+       "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+       "AppsUseLightTheme",
+       0,
+       "DWORD",
+       1
+      ],
+      [
+       "USER",
+       "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+       "SystemUsesLightTheme",
+       0,
+       "DWORD",
+       1
+      ]
+     ]
+    },
+    {
+     "id": "x:transparencia",
+     "nome": "Sem transparência",
+     "desc": "Barra e Iniciar sólidos (mais leve)",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "USER",
+       "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+       "EnableTransparency",
+       0,
+       "DWORD",
+       1
+      ]
+     ]
+    },
+    {
+     "id": "x:animacoes",
+     "nome": "Sem animações de janela",
+     "desc": "Abrir/minimizar instantâneo",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "USER",
+       "Control Panel\\Desktop\\WindowMetrics",
+       "MinAnimate",
+       "0",
+       "SZ",
+       "1"
+      ],
+      [
+       "USER",
+       "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+       "TaskbarAnimations",
+       0,
+       "DWORD",
+       1
+      ],
+      [
+       "USER",
+       "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VisualEffects",
+       "VisualFXSetting",
+       2,
+       "DWORD",
+       0
+      ],
+      [
+       "USER",
+       "Control Panel\\Desktop",
+       "MenuShowDelay",
+       "0",
+       "SZ",
+       "400"
+      ]
+     ]
+    },
+    {
+     "id": "x:lockscreen_dicas",
+     "nome": "Tela de bloqueio sem dicas",
+     "desc": "Sem 'curiosidades' e Spotlight",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows\\CloudContent",
+       "DisableWindowsSpotlightFeatures",
+       1,
+       "DWORD",
+       null
+      ],
+      [
+       "USER",
+       "Software\\Policies\\Microsoft\\Windows\\CloudContent",
+       "DisableWindowsSpotlightFeatures",
+       1,
+       "DWORD",
+       null
+      ]
+     ]
+    },
+    {
+     "id": "x:sem_lockscreen",
+     "nome": "Sem tela de bloqueio",
+     "desc": "Liga o PC e vai direto pro login",
+     "perfis": [
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows\\Personalization",
+       "NoLockScreen",
+       1,
+       "DWORD",
+       null
+      ]
+     ]
+    },
+    {
+     "id": "x:primeira_animacao",
+     "nome": "Sem a animação 'Olá'",
+     "desc": "Primeiro login direto",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "SOFT",
+       "Microsoft\\Windows NT\\CurrentVersion\\Winlogon",
+       "EnableFirstLogonAnimation",
+       0,
+       "DWORD",
+       null
+      ],
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows\\System",
+       "EnableFirstLogonAnimation",
+       0,
+       "DWORD",
+       null
+      ]
+     ]
+    },
+    {
+     "id": "x:menu_limpo",
+     "nome": "Menu Iniciar e barra zerados",
+     "desc": "Sem blocos no Iniciar; na barra só o Explorer",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "especial": "layout"
+    },
+    {
+     "id": "x:atalho_seta",
+     "nome": "Atalhos sem o '- Atalho' no nome",
+     "desc": "",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "USER",
+       "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+       "link",
+       "00000000",
+       "BINARY",
+       null
+      ]
+     ]
+    },
+    {
+     "id": "x:wallpaper",
+     "nome": "Papel de parede Light Windows",
+     "desc": "Imagem fixa (sem animação), também na tela de bloqueio",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "especial": "wallpaper"
+    },
+    {
+     "id": "x:segundos",
+     "nome": "Relógio com segundos",
+     "desc": "",
+     "perfis": [
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "USER",
+       "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+       "ShowSecondsInSystemClock",
+       1,
+       "DWORD",
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "grupo": "Sistema",
+   "desc": "",
+   "itens": [
+    {
+     "id": "x:onedrive",
+     "nome": "Sem OneDrive",
+     "desc": "Tira o instalador e bloqueia o OneDrive",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "especial": "onedrive",
+     "reg": [
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows\\OneDrive",
+       "DisableFileSyncNGSC",
+       1,
+       "DWORD",
+       null
+      ]
+     ]
+    },
+    {
+     "id": "x:edge",
+     "nome": "Sem Microsoft Edge",
+     "desc": "Apaga o Edge e bloqueia a reinstalação (o WebView2 continua pro Light Studio)",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 1,
+     "especial": "edge",
+     "reg": [
+      [
+       "SOFT",
+       "Microsoft\\EdgeUpdate",
+       "DoNotUpdateToEdgeWithChromium",
+       1,
+       "DWORD",
+       null
+      ],
+      [
+       "SOFT",
+       "Policies\\Microsoft\\EdgeUpdate",
+       "Install{56EB18F8-B008-4CBD-B6D2-8C97FE7E9062}",
+       0,
+       "DWORD",
+       null
+      ],
+      [
+       "SOFT",
+       "Policies\\Microsoft\\EdgeUpdate",
+       "CreateDesktopShortcutDefault",
+       0,
+       "DWORD",
+       null
+      ]
+     ],
+     "svc": [
+      [
+       "edgeupdate",
+       2
+      ],
+      [
+       "edgeupdatem",
+       3
+      ],
+      [
+       "MicrosoftEdgeElevationService",
+       3
+      ]
+     ],
+     "tarefas": [
+      "MicrosoftEdgeUpdateTaskMachineCore",
+      "MicrosoftEdgeUpdateTaskMachineUA"
+     ],
+     "alternativas": [
+      "firefox",
+      "brave",
+      "vivaldi",
+      "chrome",
+      "librewolf",
+      "opera",
+      "operagx",
+      "edge"
+     ],
+     "obrigatorio": "navegador"
+    },
+    {
+     "id": "x:edge_quieto",
+     "nome": "Edge quieto",
+     "desc": "Se o Edge ficar: sem rodar escondido e sem tela de boas-vindas",
+     "perfis": [
+      "lite"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Edge",
+       "StartupBoostEnabled",
+       0,
+       "DWORD",
+       null
+      ],
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Edge",
+       "BackgroundModeEnabled",
+       0,
+       "DWORD",
+       null
+      ],
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Edge",
+       "HideFirstRunExperience",
+       1,
+       "DWORD",
+       null
+      ]
+     ]
+    },
+    {
+     "id": "x:gamedvr",
+     "nome": "Sem Game DVR",
+     "desc": "Gravação em segundo plano dos jogos (tira FPS)",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "USER",
+       "System\\GameConfigStore",
+       "GameDVR_Enabled",
+       0,
+       "DWORD",
+       1
+      ],
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows\\GameDVR",
+       "AllowGameDVR",
+       0,
+       "DWORD",
+       null
+      ],
+      [
+       "USER",
+       "Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR",
+       "AppCaptureEnabled",
+       0,
+       "DWORD",
+       1
+      ]
+     ]
+    },
+    {
+     "id": "x:modo_jogo",
+     "nome": "Modo de jogo ligado",
+     "desc": "Prioriza o jogo aberto",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "USER",
+       "Software\\Microsoft\\GameBar",
+       "AutoGameModeEnabled",
+       1,
+       "DWORD",
+       0
+      ],
+      [
+       "USER",
+       "Software\\Microsoft\\GameBar",
+       "AllowAutoGameMode",
+       1,
+       "DWORD",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "x:reservado",
+     "nome": "Sem armazenamento reservado",
+     "desc": "Libera ~7 GB que o Windows guarda pra updates",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "SOFT",
+       "Microsoft\\Windows\\CurrentVersion\\ReserveManager",
+       "ShippedWithReserves",
+       0,
+       "DWORD",
+       1
+      ]
+     ]
+    },
+    {
+     "id": "x:hibernacao",
+     "nome": "Sem hibernação",
+     "desc": "Apaga o hiberfil.sys (do tamanho da RAM) e o início rápido",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "pos": [
+      "powercfg -h off"
+     ],
+     "pos_rev": [
+      "powercfg -h on"
+     ]
+    },
+    {
+     "id": "x:desempenho",
+     "nome": "Energia em Alto Desempenho",
+     "desc": "CPU sem economizar energia",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "pos": [
+      "powercfg -setactive 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c"
+     ],
+     "pos_rev": [
+      "powercfg -setactive 381b4222-f694-41f0-9685-ff5bb260df2e"
+     ]
+    },
+    {
+     "id": "x:update_manual",
+     "nome": "Atualizações só quando você mandar",
+     "desc": "Windows Update não baixa nem reinicia sozinho",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 1,
+     "reg": [
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows\\WindowsUpdate\\AU",
+       "NoAutoUpdate",
+       1,
+       "DWORD",
+       null
+      ],
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows\\WindowsUpdate\\AU",
+       "NoAutoRebootWithLoggedOnUsers",
+       1,
+       "DWORD",
+       null
+      ],
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows\\WindowsUpdate",
+       "ExcludeWUDriversInQualityUpdate",
+       1,
+       "DWORD",
+       null
+      ],
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows\\DeliveryOptimization",
+       "DODownloadMode",
+       0,
+       "DWORD",
+       null
+      ],
+      [
+       "SOFT",
+       "Microsoft\\Windows\\CurrentVersion\\DeliveryOptimization\\Config",
+       "DODownloadMode",
+       0,
+       "DWORD",
+       null
+      ]
+     ]
+    },
+    {
+     "id": "x:update_fora",
+     "nome": "Sem Windows Update",
+     "desc": "Desliga o serviço de atualização de vez",
+     "perfis": [
+      "light"
+     ],
+     "risco": 2,
+     "svc": [
+      [
+       "wuauserv",
+       3
+      ],
+      [
+       "UsoSvc",
+       2
+      ],
+      [
+       "WaaSMedicSvc",
+       3
+      ],
+      [
+       "DoSvc",
+       2
+      ]
+     ],
+     "tarefas": [
+      "Microsoft\\Windows\\WindowsUpdate\\Scheduled Start",
+      "Microsoft\\Windows\\UpdateOrchestrator\\Schedule Scan",
+      "Microsoft\\Windows\\UpdateOrchestrator\\Schedule Scan Static Task",
+      "Microsoft\\Windows\\UpdateOrchestrator\\Report policies",
+      "Microsoft\\Windows\\UpdateOrchestrator\\USO_UxBroker",
+      "Microsoft\\Windows\\WaaSMedic\\PerformRemediation"
+     ]
+    },
+    {
+     "id": "x:drivers_update",
+     "nome": "Windows Update sem trocar drivers",
+     "desc": "Não troca o driver de vídeo que você instalou",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows\\WindowsUpdate",
+       "ExcludeWUDriversInQualityUpdate",
+       1,
+       "DWORD",
+       null
+      ],
+      [
+       "SOFT",
+       "Microsoft\\Windows\\CurrentVersion\\DriverSearching",
+       "SearchOrderConfig",
+       0,
+       "DWORD",
+       1
+      ]
+     ]
+    },
+    {
+     "id": "x:uac_quieto",
+     "nome": "UAC sem escurecer a tela",
+     "desc": "Ainda pergunta, mas sem a tela preta",
+     "perfis": [
+      "light"
+     ],
+     "risco": 1,
+     "reg": [
+      [
+       "SOFT",
+       "Microsoft\\Windows\\CurrentVersion\\Policies\\System",
+       "PromptOnSecureDesktop",
+       0,
+       "DWORD",
+       1
+      ]
+     ]
+    },
+    {
+     "id": "x:caminhos_longos",
+     "nome": "Caminhos longos liberados",
+     "desc": "Pastas com mais de 260 letras (Node, Python)",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "SYS",
+       "Control\\FileSystem",
+       "LongPathsEnabled",
+       1,
+       "DWORD",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "x:ntfs_ultimo_acesso",
+     "nome": "NTFS sem 'último acesso'",
+     "desc": "Menos escrita em disco",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "pos": [
+      "fsutil behavior set disablelastaccess 1"
+     ]
+    },
+    {
+     "id": "x:bitlocker_auto",
+     "nome": "Sem criptografia automática",
+     "desc": "O Windows não criptografa o disco sozinho",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "SYS",
+       "Control\\BitLocker",
+       "PreventDeviceEncryption",
+       1,
+       "DWORD",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "x:assistencia_remota",
+     "nome": "Sem Assistência Remota",
+     "desc": "Ninguém conecta pedindo 'ajuda'",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "SYS",
+       "Control\\Remote Assistance",
+       "fAllowToGetHelp",
+       0,
+       "DWORD",
+       1
+      ]
+     ]
+    },
+    {
+     "id": "x:autoplay",
+     "nome": "Sem reprodução automática",
+     "desc": "Pendrive não abre nada sozinho",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "USER",
+       "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\AutoplayHandlers",
+       "DisableAutoplay",
+       1,
+       "DWORD",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "x:sticky_keys",
+     "nome": "Sem teclas de aderência no Shift",
+     "desc": "Apertar Shift 5x não abre a janela",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "USER",
+       "Control Panel\\Accessibility\\StickyKeys",
+       "Flags",
+       "506",
+       "SZ",
+       "510"
+      ]
+     ]
+    },
+    {
+     "id": "x:mouse_precisao",
+     "nome": "Mouse sem aceleração",
+     "desc": "Bom pra jogos",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "USER",
+       "Control Panel\\Mouse",
+       "MouseSpeed",
+       "0",
+       "SZ",
+       "1"
+      ],
+      [
+       "USER",
+       "Control Panel\\Mouse",
+       "MouseThreshold1",
+       "0",
+       "SZ",
+       "6"
+      ],
+      [
+       "USER",
+       "Control Panel\\Mouse",
+       "MouseThreshold2",
+       "0",
+       "SZ",
+       "10"
+      ]
+     ]
+    },
+    {
+     "id": "x:network_throttling",
+     "nome": "Rede e jogos sem limite (MMCSS)",
+     "desc": "Ajuste clássico de latência",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "SOFT",
+       "Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile",
+       "NetworkThrottlingIndex",
+       "0xffffffff",
+       "DWORD",
+       10
+      ],
+      [
+       "SOFT",
+       "Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile",
+       "SystemResponsiveness",
+       10,
+       "DWORD",
+       20
+      ]
+     ]
+    },
+    {
+     "id": "x:gpu_agendamento",
+     "nome": "Agendamento de GPU por hardware",
+     "desc": "Menos latência em placas novas",
+     "perfis": [
+      "light"
+     ],
+     "risco": 1,
+     "reg": [
+      [
+       "SYS",
+       "Control\\GraphicsDrivers",
+       "HwSchMode",
+       2,
+       "DWORD",
+       1
+      ]
+     ]
+    },
+    {
+     "id": "x:hora_utc",
+     "nome": "Relógio em UTC (dual boot com Linux)",
+     "desc": "Para o horário não bagunçar no dual boot",
+     "perfis": [],
+     "risco": 1,
+     "reg": [
+      [
+       "SYS",
+       "Control\\TimeZoneInformation",
+       "RealTimeIsUniversal",
+       1,
+       "DWORD",
+       0
+      ]
+     ]
+    },
+    {
+     "id": "x:numlock",
+     "nome": "NumLock ligado ao iniciar",
+     "desc": "",
+     "perfis": [
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "USER",
+       "Control Panel\\Keyboard",
+       "InitialKeyboardIndicators",
+       "2",
+       "SZ",
+       "0"
+      ]
+     ]
+    },
+    {
+     "id": "x:winsxs",
+     "nome": "Limpar backups de atualização (WinSxS)",
+     "desc": "Só na ISO: dá uns GB a menos (não dá pra desinstalar updates antigos)",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "especial": "winsxs",
+     "soIso": true
+    },
+    {
+     "id": "x:esd",
+     "nome": "Compressão máxima (ESD)",
+     "desc": "Só na ISO: arquivo bem menor, demora mais pra gerar",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "especial": "esd",
+     "soIso": true
+    },
+    {
+     "id": "x:compactos",
+     "nome": "Windows compactado (CompactOS)",
+     "desc": "Instala comprimido: ~2-3 GB a menos no C:",
+     "perfis": [
+      "light"
+     ],
+     "risco": 0,
+     "especial": "compactos",
+     "soIso": true,
+     "pos": [
+      "compact /compactos:always"
+     ]
+    }
+   ]
+  },
+  {
+   "grupo": "Segurança (Defender)",
+   "desc": "Só pra quem sabe o que está fazendo. Desligar o antivírus deixa o PC exposto.",
+   "itens": [
+    {
+     "id": "x:smartscreen",
+     "nome": "Sem SmartScreen",
+     "desc": "Não bloqueia programa 'desconhecido' baixado",
+     "perfis": [
+      "light"
+     ],
+     "risco": 1,
+     "reg": [
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows\\System",
+       "EnableSmartScreen",
+       0,
+       "DWORD",
+       null
+      ],
+      [
+       "SOFT",
+       "Microsoft\\Windows\\CurrentVersion\\Explorer",
+       "SmartScreenEnabled",
+       "Off",
+       "SZ",
+       "Warn"
+      ],
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Edge",
+       "SmartScreenEnabled",
+       0,
+       "DWORD",
+       null
+      ],
+      [
+       "USER",
+       "Software\\Microsoft\\Windows\\CurrentVersion\\AppHost",
+       "EnableWebContentEvaluation",
+       0,
+       "DWORD",
+       1
+      ]
+     ]
+    },
+    {
+     "id": "x:defender_amostras",
+     "nome": "Defender sem mandar amostras",
+     "desc": "Não envia seus arquivos pra Microsoft",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows Defender\\Spynet",
+       "SubmitSamplesConsent",
+       2,
+       "DWORD",
+       null
+      ],
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows Defender\\Spynet",
+       "SpynetReporting",
+       0,
+       "DWORD",
+       null
+      ]
+     ]
+    },
+    {
+     "id": "x:defender",
+     "nome": "Sem Windows Defender",
+     "desc": "Desliga o antivírus inteiro (serviços, tarefas, ícone). Use outro antivírus ou cuidado redobrado",
+     "perfis": [
+      "light"
+     ],
+     "risco": 2,
+     "especial": "defender",
+     "reg": [
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows Defender",
+       "DisableAntiSpyware",
+       1,
+       "DWORD",
+       null
+      ],
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows Defender",
+       "DisableAntiVirus",
+       1,
+       "DWORD",
+       null
+      ],
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows Defender",
+       "ServiceKeepAlive",
+       0,
+       "DWORD",
+       null
+      ],
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+       "DisableRealtimeMonitoring",
+       1,
+       "DWORD",
+       null
+      ],
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+       "DisableBehaviorMonitoring",
+       1,
+       "DWORD",
+       null
+      ],
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+       "DisableOnAccessProtection",
+       1,
+       "DWORD",
+       null
+      ],
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+       "DisableScanOnRealtimeEnable",
+       1,
+       "DWORD",
+       null
+      ],
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+       "DisableIOAVProtection",
+       1,
+       "DWORD",
+       null
+      ],
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows Defender\\Signature Updates",
+       "DisableUpdateOnStartupWithoutEngine",
+       1,
+       "DWORD",
+       null
+      ],
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows Defender Security Center\\Notifications",
+       "DisableNotifications",
+       1,
+       "DWORD",
+       null
+      ],
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows Defender Security Center\\Systray",
+       "HideSystray",
+       1,
+       "DWORD",
+       null
+      ],
+      [
+       "SOFT",
+       "Microsoft\\Windows Defender\\Features",
+       "TamperProtection",
+       0,
+       "DWORD",
+       5
+      ]
+     ],
+     "svc": [
+      [
+       "WinDefend",
+       2
+      ],
+      [
+       "WdNisSvc",
+       3
+      ],
+      [
+       "WdNisDrv",
+       3
+      ],
+      [
+       "WdFilter",
+       0
+      ],
+      [
+       "WdBoot",
+       0
+      ],
+      [
+       "Sense",
+       3
+      ],
+      [
+       "SecurityHealthService",
+       3
+      ],
+      [
+       "wscsvc",
+       2
+      ]
+     ],
+     "tarefas": [
+      "Microsoft\\Windows\\Windows Defender\\Windows Defender Cache Maintenance",
+      "Microsoft\\Windows\\Windows Defender\\Windows Defender Cleanup",
+      "Microsoft\\Windows\\Windows Defender\\Windows Defender Scheduled Scan",
+      "Microsoft\\Windows\\Windows Defender\\Windows Defender Verification"
+     ]
+    },
+    {
+     "id": "x:defender_arquivos",
+     "nome": "Apagar os arquivos do Defender",
+     "desc": "Some até a pasta do antivírus. Só a ISO; não tem volta",
+     "perfis": [
+      "light"
+     ],
+     "risco": 2,
+     "especial": "defender_arquivos",
+     "soIso": true
+    },
+    {
+     "id": "x:firewall_avisos",
+     "nome": "Sem avisos da Central de Segurança",
+     "desc": "Nada de 'ative o antivírus' na bandeja",
+     "perfis": [
+      "light"
+     ],
+     "risco": 1,
+     "reg": [
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows Defender Security Center\\Notifications",
+       "DisableEnhancedNotifications",
+       1,
+       "DWORD",
+       null
+      ],
+      [
+       "SOFT",
+       "Microsoft\\Windows\\CurrentVersion\\Run",
+       "SecurityHealth",
+       null,
+       "DEL",
+       "%windir%\\system32\\SecurityHealthSystray.exe"
+      ]
+     ]
+    },
+    {
+     "id": "x:spectre",
+     "nome": "Sem mitigações Spectre/Meltdown",
+     "desc": "Até 10-20% mais CPU em PC antigo; menos seguro",
+     "perfis": [
+      "light"
+     ],
+     "risco": 2,
+     "reg": [
+      [
+       "SYS",
+       "Control\\Session Manager\\Memory Management",
+       "FeatureSettingsOverride",
+       3,
+       "DWORD",
+       null
+      ],
+      [
+       "SYS",
+       "Control\\Session Manager\\Memory Management",
+       "FeatureSettingsOverrideMask",
+       3,
+       "DWORD",
+       null
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "grupo": "Instalação",
+   "desc": "Telas que o instalador do Windows não vai mais perguntar.",
+   "itens": [
+    {
+     "id": "x:oobe_rede",
+     "nome": "Instalar sem internet e sem conta Microsoft",
+     "desc": "Pula a tela de rede/conta (BypassNRO)",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "SOFT",
+       "Microsoft\\Windows\\CurrentVersion\\OOBE",
+       "BypassNRO",
+       1,
+       "DWORD",
+       null
+      ]
+     ],
+     "soIso": true
+    },
+    {
+     "id": "x:usuario_auto",
+     "nome": "Entrar direto, sem login",
+     "desc": "Cria o usuário sozinho, sem senha, e entra direto toda vez (senha/conta Microsoft dá pra pôr depois em Configurações)",
+     "perfis": [
+      "light"
+     ],
+     "risco": 1,
+     "especial": "usuario",
+     "soIso": true
+    },
+    {
+     "id": "x:senha_acordar",
+     "nome": "Sem senha ao voltar da suspensão",
+     "desc": "Acordou o PC, já está na área de trabalho",
+     "perfis": [
+      "light"
+     ],
+     "risco": 1,
+     "pos": [
+      "powercfg /SETACVALUEINDEX SCHEME_CURRENT SUB_NONE CONSOLELOCK 0",
+      "powercfg /SETDCVALUEINDEX SCHEME_CURRENT SUB_NONE CONSOLELOCK 0"
+     ],
+     "pos_rev": [
+      "powercfg /SETACVALUEINDEX SCHEME_CURRENT SUB_NONE CONSOLELOCK 1",
+      "powercfg /SETDCVALUEINDEX SCHEME_CURRENT SUB_NONE CONSOLELOCK 1"
+     ]
+    },
+    {
+     "id": "x:privacidade_oobe",
+     "nome": "Sem as telas de privacidade",
+     "desc": "Pula 'escolha as configurações de privacidade'",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "reg": [
+      [
+       "SOFT",
+       "Policies\\Microsoft\\Windows\\OOBE",
+       "DisablePrivacyExperience",
+       1,
+       "DWORD",
+       null
+      ]
+     ],
+     "soIso": true
+    },
+    {
+     "id": "x:requisitos",
+     "nome": "Instalar em PC sem TPM/Secure Boot",
+     "desc": "Pula a checagem de requisitos (útil se um dia for Win11)",
+     "perfis": [
+      "lite",
+      "rec",
+      "light"
+     ],
+     "risco": 0,
+     "especial": "requisitos",
+     "soIso": true
+    }
+   ]
+  }
+ ]
+}

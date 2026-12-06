@@ -73,10 +73,68 @@ def modelo_ia(ram: int) -> str:
     return "qwen3:1.7b"
 
 
-def instalar(item: dict, pasta: str | None, downloads: str, apagar: bool, ev) -> str:
-    """Instala um item. `ev(status, fracao)` recebe atualizações. Devolve o status final."""
+def achar_local(item: dict, pastas: list[str]) -> str | None:
+    """Procura o instalador do item nas pastas de instaladores locais (campo 'local' = regex do nome do arquivo)."""
+    rx = item.get("local")
+    if not rx:
+        return None
+    melhor = None
+    for p in pastas or []:
+        try:
+            for raiz, _, arqs in os.walk(p):
+                for a in arqs:
+                    if re.search(rx, a, re.I):
+                        c = os.path.join(raiz, a)
+                        if not melhor or os.path.getmtime(c) > os.path.getmtime(melhor):
+                            melhor = c
+                if raiz[len(p):].count(os.sep) >= 2:
+                    break
+        except OSError:
+            pass
+    return melhor
+
+
+def _desktop_publico() -> str:
+    return os.path.join(os.environ.get("PUBLIC", r"C:\Users\Public"), "Desktop")
+
+
+def _atalhos(item: dict, exe: str):
+    menu = os.path.join(os.environ.get("PROGRAMDATA", r"C:\ProgramData"), r"Microsoft\Windows\Start Menu\Programs",
+                        f"{item['nome']}.lnk")
+    sistema.criar_atalho(menu, exe)
+    if item.get("atalho"):
+        sistema.criar_atalho(os.path.join(_desktop_publico(), f"{item['nome']}.lnk"), exe)
+
+
+def _configurar_path(item: dict, pasta: str | None):
+    if not item.get("path") or not pasta:
+        return []
+    return sistema.garantir_no_path([os.path.join(pasta, s).rstrip("\\") if s else pasta for s in item["path"]])
+
+
+def instalar(item: dict, pasta: str | None, downloads: str, apagar: bool, ev, locais: list[str] | None = None) -> str:
+    """Instala um item. `ev(status, fracao)` recebe atualizações. Devolve o status final.
+    `locais`: pastas onde procurar o instalador antes de baixar."""
+    st = _instalar(item, pasta, downloads, apagar, ev, locais)
+    try:
+        add = _configurar_path(item, pasta)
+        if add:
+            st += " · PATH: " + ", ".join(add)
+    except Exception as e:
+        st += f" · PATH falhou ({e})"
+    return st
+
+
+def _instalar(item: dict, pasta: str | None, downloads: str, apagar: bool, ev, locais) -> str:
     tipo = item["tipo"]
     args = item.get("args", "") or ""
+    arq_local = achar_local(item, locais or [])
+    if arq_local:
+        if tipo == "pagina":
+            args = item.get("argsLocal", "")
+            tipo = "url"
+        elif "argsLocal" in item:
+            args = item["argsLocal"]
     if pasta:
         os.makedirs(pasta, exist_ok=True)
         args = args.replace("{DIR}", pasta)
@@ -90,7 +148,10 @@ def instalar(item: dict, pasta: str | None, downloads: str, apagar: bool, ev) ->
         webbrowser.open(item["pagina"])
         return "Página aberta no navegador"
     if tipo == "store":
-        os.startfile(f"ms-windows-store://pdp/?productid={item['productid']}")  # type: ignore[attr-defined]
+        try:
+            os.startfile(f"ms-windows-store://pdp/?productid={item['productid']}")  # type: ignore[attr-defined]
+        except OSError:
+            raise RuntimeError("precisa da Microsoft Store: instale antes 'Microsoft Store (reinstalar)'")
         return "Aberto na Microsoft Store"
     if tipo == "comando":
         ev("Instalando...", None)
@@ -113,14 +174,29 @@ def instalar(item: dict, pasta: str | None, downloads: str, apagar: bool, ev) ->
                 os.remove(destino)
         return "Instalado"
 
-    # tipos que baixam um arquivo
-    if tipo == "github" or tipo == "github-zip":
-        url, nome = resolver_github(item["repo"], item["asset"])
-    elif tipo == "indice":
-        url, nome = resolver_indice(item["indice"], item["regex"])
-    else:  # url, ollama
-        url, nome = item["url"], item["arquivo"]
-    destino = baixar(url, os.path.join(downloads, nome), prog)
+    # tipos que baixam um arquivo (ou usam o instalador que já está na pasta de instaladores)
+    if arq_local:
+        destino, nome, apagar = arq_local, os.path.basename(arq_local), False
+        ev("Usando o instalador da sua pasta", None)
+    else:
+        if tipo in ("github", "github-zip", "portatil"):
+            url, nome = resolver_github(item["repo"], item["asset"])
+        elif tipo == "indice":
+            url, nome = resolver_indice(item["indice"], item["regex"])
+        else:  # url, ollama
+            url, nome = item["url"], item["arquivo"]
+        destino = baixar(url, os.path.join(downloads, nome), prog)
+
+    if tipo == "portatil":
+        alvo = pasta or os.path.join(os.environ.get("ProgramFiles", r"C:\Program Files"), item["nome"])
+        os.makedirs(alvo, exist_ok=True)
+        exe = os.path.join(alvo, nome)
+        import shutil
+        shutil.copy2(destino, exe)
+        _atalhos(item, exe)
+        if apagar:
+            os.remove(destino)
+        return "Instalado (portátil)"
 
     if tipo == "github-zip":
         ev("Extraindo...", None)
@@ -136,9 +212,7 @@ def instalar(item: dict, pasta: str | None, downloads: str, apagar: bool, ev) ->
             if exe:
                 break
         if exe:
-            menu = os.path.join(os.environ.get("PROGRAMDATA", r"C:\ProgramData"),
-                                r"Microsoft\Windows\Start Menu\Programs", f"{item['nome']}.lnk")
-            sistema.criar_atalho(menu, exe)
+            _atalhos(item, exe)
         if apagar:
             os.remove(destino)
         return "Instalado" if exe else "Extraído (sem atalho)"

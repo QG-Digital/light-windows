@@ -1,0 +1,14 @@
+{
+ "_leia": "ISO pronta (Windows Light cru, pra qualquer PC). Usada pelo 'Gerar ISO Light (pronta).cmd'. Caminhos relativos à pasta do projeto. Feito pela QG.Digital - Felipe Indejejczak",
+ "modo": "pronta",
+ "perfil": "light",
+ "iso": "iso_original\\Win10_22H2_BrazilianPortuguese_x64v1.iso",
+ "edicao": "Windows 10 Pro",
+ "saida": "saida\\LightWindows_Light.iso",
+ "trabalho": "trabalho_iso",
+ "usuario": {"nome": "Light"},
+ "programas": [],
+ "pastaBase": null,
+ "alternativas": ["firefox", "notepadpp", "qalculate", "imageglass", "vlc", "everything", "pinta"],
+ "locais": ["instaladores"]
+}
