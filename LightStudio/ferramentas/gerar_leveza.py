@@ -482,7 +482,7 @@ grupo("Segurança (Defender)", "Só pra quem sabe o que está fazendo. Desligar 
 inst = [
     it("x:oobe_rede", "Instalar sem internet e sem conta Microsoft", "Pula a tela de rede/conta (BypassNRO)", TODOS, reg=[
         reg("SOFT", CU + r"\OOBE", "BypassNRO", 1)], soIso=True),
-    it("x:usuario_auto", "Entrar direto, sem login", "Cria o usuário sozinho, sem senha, e entra direto toda vez (senha/conta Microsoft dá pra pôr depois em Configurações)", SG, 1, especial="usuario", soIso=True),
+    it("x:usuario_auto", "Criar o usuário sozinho", "Cria o usuário sozinho: a tela de login já mostra ele e pede pra você criar a senha no 1º login", SG, 1, especial="usuario", soIso=True),
     it("x:senha_acordar", "Sem senha ao voltar da suspensão", "Acordou o PC, já está na área de trabalho", SG, 1,
        pos=["powercfg /SETACVALUEINDEX SCHEME_CURRENT SUB_NONE CONSOLELOCK 0", "powercfg /SETDCVALUEINDEX SCHEME_CURRENT SUB_NONE CONSOLELOCK 0"],
        pos_rev=["powercfg /SETACVALUEINDEX SCHEME_CURRENT SUB_NONE CONSOLELOCK 1", "powercfg /SETDCVALUEINDEX SCHEME_CURRENT SUB_NONE CONSOLELOCK 1"]),

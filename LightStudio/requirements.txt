@@ -4,3 +4,4 @@ pyzipper>=0.3.6
 pyinstaller>=6.10
 pefile>=2023.2.7
 pycdlib>=1.14
+certifi>=2024.8.30

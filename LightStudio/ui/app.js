@@ -10,7 +10,7 @@ let D = null;                       // dados do iniciar()
 const S = {                         // estado da interface
   pagina: 'inicio', hw: null, nota: null,
   lev: new Set(), perfil: 'rec', busca: '', filtroRisco: -1, aberto: new Set(),
-  progs: new Set(), cat: 'Todos', buscaApp: '', instalados: {}, instStatus: {}, base: '', locais: [],
+  progs: new Set(), cat: 'Todos', buscaApp: '', instalados: {}, instStatus: {}, base: '', locais: [], locaisInfo: null, levar: true,
   ajEstado: {}, ajSel: new Set(), ajStatus: {},
   backup: [], bkSel: new Set(), bkTam: {}, bkStatus: '', bkHd: '', bkExtras: [], bkSenha: '',
   isos: [], iso: '', edicao: 'Windows 10 Pro', saida: '', modo: 'compilador', usuario: 'Light', build: null, buildLog: [],
@@ -46,13 +46,14 @@ function aoEntrar(p) {
   if (p === 'backup' && !S.backup.length) api().escanear_backup();
   if (p === 'ajustes') api().estado_ajustes();
   if (p === 'instalar' && !Object.keys(S.instalados).length) api().detectar_instalados();
+  if (p === 'programas' || p === 'instalar') verLocais();
   if (p === 'discos') api().discos_detalhe();
   if (p === 'path') api().path_info([S.base]);
   if (p === 'programas' && !Object.keys(S.detectados).length) api().escanear_programas().then(r => { S.detectados = r.detectados; S.outros = r.outros; if (S.pagina === 'programas') render(); });
 }
 function toast(html, ms = 4200) { const t = document.createElement('div'); t.className = 't'; t.innerHTML = html; $('toast').appendChild(t); setTimeout(() => t.remove(), ms); }
 function link(k) { api().abrir(D.links[k] || k); }
-function salvar() { api().salvar_escolhas({ alt: [...S.alt], lev: [...S.lev], perfil: S.perfil, progs: [...S.progs], base: S.base, locais: S.locais, usuario: S.usuario, edicao: S.edicao, saida: S.saida, iso: S.iso, bkHd: S.bkHd }); }
+function salvar() { api().salvar_escolhas({ alt: [...S.alt], lev: [...S.lev], perfil: S.perfil, progs: [...S.progs], base: S.base, locais: S.locais, usuario: S.usuario, edicao: S.edicao, saida: S.saida, iso: S.iso, bkHd: S.bkHd, levar: S.levar }); }
 
 /* ================================================================ estrelas */
 function estrelas(n, tam = 30) {
@@ -198,11 +199,25 @@ function appCard(i, sel, extra = '') {
   const st = S.instStatus[i.id];
   return `<div class="app ${sel ? 'on' : ''}" onclick="toggleApp('${i.id}')" title="${esc(i.desc || '')}">
     <div class="ic" style="background:${corIc(i.nome)}">${esc(i.nome.replace(/[^A-Za-z0-9]/g, '').slice(0, 2))}</div>
-    <div style="min-width:0"><div class="nm">${esc(i.nome)}${inst ? `<span class="tag inst">${D.app === 'creator' ? 'neste PC' : 'instalado'}</span>` : ''}${i.tipo === 'pagina' ? '<span class="tag nao">site</span>' : ''}${i.tipo === 'store' ? '<span class="tag nao">Store</span>' : ''}</div>
+    <div style="min-width:0"><div class="nm">${esc(i.nome)}${inst ? `<span class="tag inst">${D.app === 'creator' ? 'neste PC' : 'instalado'}</span>` : ''}${S.locaisInfo?.achados?.[i.id] ? `<span class="tag local" title="${esc(S.locaisInfo.achados[i.id].nome)}">na pasta</span>` : i.tipo === 'pagina' ? '<span class="tag nao">site</span>' : ''}${i.tipo === 'store' ? '<span class="tag nao">Store</span>' : ''}</div>
       <div class="ds">${esc(i.desc || '')}</div>${extra}
       ${st ? `<div class="st ${st.fim ? (st.ok ? 'ok' : 'err') : ''}">${esc(st.status || '')}</div>${!st.fim ? `<div class="prog ${st.frac == null ? 'indet' : ''}"><i style="width:${(st.frac || 0) * 100}%"></i></div>` : ''}` : ''}</div>
     <input type="checkbox" class="ck" ${sel ? 'checked' : ''} onclick="event.stopPropagation();toggleApp('${i.id}')"></div>`;
 }
+function blocoLocais() {
+  const info = S.locaisInfo;
+  const marcados = D.catalogo.itens.filter(i => S.progs.has(i.id) && !['store', 'comando'].includes(i.tipo));
+  const ach = info ? marcados.filter(i => info.achados[i.id]) : [];
+  const creator = D.app === 'creator';
+  return `<div class="campo"><label>Pastas com instaladores (opcional)</label>
+      <div class="linha"><input class="input" style="flex:1" value="${esc(S.locais.join('; '))}" placeholder="nenhuma: tudo baixa da internet" onchange="S.locais=this.value.split(';').map(x=>x.trim()).filter(Boolean);salvar();verLocais()"><button class="btn" onclick="addLocal()" title="Adicionar pasta">+</button></div>
+      <div class="mut" style="font-size:12.5px;margin-top:6px">Já tem instaladores baixados (.exe, .msi, .zip)? Coloque numa pasta e escolha aqui: o Light Studio usa eles antes de baixar${creator ? ' e pode levar eles pra dentro da ISO' : ''}. Não tem? Tudo bem: o que não estiver na pasta é baixado da internet.</div>
+      ${info ? `<div class="mut" style="font-size:12.5px;margin-top:6px">${marcados.length ? `<b style="color:var(--tinta)">${ach.length}</b> de ${marcados.length} marcados estão na pasta (etiqueta <span class="tag local">na pasta</span>); ${marcados.length - ach.length ? `os outros ${marcados.length - ach.length} baixam da internet.` : 'nada precisa baixar.'}` : `${Object.keys(info.achados).length} programas do catálogo reconhecidos nas pastas.`}${info.soltos.length ? `<br>Não reconheci: ${esc(info.soltos.slice(0, 8).join(', '))}${info.soltos.length > 8 ? ` e mais ${info.soltos.length - 8}` : ''}` : ''}</div>` : ''}
+      ${creator ? `<label class="linha" style="gap:8px;margin-top:10px;font-size:13px;cursor:pointer"><input type="checkbox" class="toggle" ${S.levar ? 'checked' : ''} onchange="S.levar=this.checked;salvar();render()">Levar os instaladores reconhecidos pra dentro da ISO (o Windows novo instala até sem internet)</label>
+        ${S.levar && S.modo === 'pronta' ? '<div class="aviso verm" style="margin-top:8px;font-size:12.5px">ISO pronta pra distribuir: só leve instaladores que você pode redistribuir (programas livres). WinRAR, Steam, Discord e outros proibidos de redistribuir não devem ir numa ISO pública.</div>' : ''}` : ''}
+    </div>`;
+}
+function verLocais() { if (S.locais.length) api().reconhecer_locais(S.locais); else S.locaisInfo = null; }
 function toggleApp(id) { S.progs.has(id) ? S.progs.delete(id) : S.progs.add(id); salvar(); render(); }
 function catalogoFiltrado() {
   const b = S.buscaApp.toLowerCase();
@@ -228,7 +243,8 @@ function pgProgramas() {
     <div class="card"><div class="linha"><div class="campo" style="flex:1"><label>Pasta base dos programas no Windows novo (o C: fica só pro Windows)</label>
       <div class="linha"><input class="input" style="flex:1" value="${esc(S.base)}" onchange="S.base=this.value;salvar()"><button class="btn" onclick="escolherBase()"><svg><use href="#i-folder"/></svg>Escolher</button></div></div></div>
       <div class="mut" style="margin-top:10px;font-size:12.5px">${det ? `Achei <b style="color:var(--tinta)">${det}</b> programas do catálogo instalados neste PC. <a onclick="S.progs=new Set([...S.progs,...Object.keys(S.detectados)]);salvar();render()">Marcar todos eles</a>` : 'Lendo os programas instalados...'}
-      ${S.outros?.length ? ` · ${S.outros.length} outros programas ficam na lista salva (pra lembrar de baixar).` : ''}</div></div>
+      ${S.outros?.length ? ` · ${S.outros.length} outros programas ficam na lista salva (pra lembrar de baixar).` : ''}</div>
+      <div style="margin-top:14px">${blocoLocais()}</div></div>
     ${filtrosApps()}<div id="grade">${gradeApps()}</div>
     <div class="acao"><div class="resumo"><b>${S.progs.size}</b> programas marcados</div><span class="espaco"></span><button class="btn pri" onclick="ir('backup')">Continuar</button></div>`;
 }
@@ -265,9 +281,9 @@ function pgConstruir() {
   const usuarioAuto = S.lev.has('x:usuario_auto');
   return `<div class="topo"><div><h1>Construir a ISO</h1><p class="lead">O compilador parte da ISO original da Microsoft e gera a sua. Tudo é feito com ferramentas oficiais (DISM e oscdimg) e o código é aberto.</p></div></div>
     <div class="grid2">
-      <div class="opcao ${S.modo === 'compilador' ? 'on' : ''}" onclick="S.modo='compilador';render()"><input type="radio" ${S.modo === 'compilador' ? 'checked' : ''}><div><b>Light Studio Creator (meu PC)</b>
+      <div class="opcao ${S.modo === 'compilador' ? 'on' : ''}" onclick="S.modo='compilador';S.levar=true;salvar();render()"><input type="radio" ${S.modo === 'compilador' ? 'checked' : ''}><div><b>Light Studio Creator (meu PC)</b>
         <p>Faz o backup deste PC em outro HD, leva os drivers daqui e a lista dos seus programas. Depois de formatar, o Light Studio devolve tudo.</p></div></div>
-      <div class="opcao ${S.modo === 'pronta' ? 'on' : ''}" onclick="S.modo='pronta';if(S.perfil!=='light')aplicarPerfil('light');render()"><input type="radio" ${S.modo === 'pronta' ? 'checked' : ''}><div><b>ISO pronta (crua, qualquer PC)</b>
+      <div class="opcao ${S.modo === 'pronta' ? 'on' : ''}" onclick="S.modo='pronta';S.levar=false;salvar();if(S.perfil!=='light')aplicarPerfil('light');render()"><input type="radio" ${S.modo === 'pronta' ? 'checked' : ''}><div><b>ISO pronta (crua, qualquer PC)</b>
         <p>Windows Light zerado, sem nada deste PC: sem backup e sem drivers. Só vem o Light Studio pra montar o Windows do jeito que quiser.</p></div></div></div>
     <div class="card" style="margin-top:14px"><div class="grid2">
       <div class="campo"><label>ISO original do Windows 10</label><div class="linha"><select class="input" style="flex:1" onchange="S.iso=this.value;salvar()">${isoOpts || '<option value="">procurando...</option>'}</select>
@@ -275,7 +291,7 @@ function pgConstruir() {
       <div class="campo"><label>Edição</label><select class="input" onchange="S.edicao=this.value;salvar()">${['Windows 10 Pro', 'Windows 10 Home', 'Windows 10 Education', 'Windows 10 Pro for Workstations'].map(e => `<option ${S.edicao === e ? 'selected' : ''}>${e}</option>`).join('')}</select></div>
       <div class="campo"><label>Salvar a ISO nova em</label><div class="linha"><input class="input" style="flex:1" value="${esc(S.saida)}" onchange="S.saida=this.value;salvar()"><button class="btn" onclick="escolherSaida()">Mudar</button></div></div>
       <div class="campo"><label>Usuário do Windows</label><div class="linha"><input type="checkbox" class="toggle" ${usuarioAuto ? 'checked' : ''} onchange="this.checked?S.lev.add('x:usuario_auto'):S.lev.delete('x:usuario_auto');salvar();render()">
-        ${usuarioAuto ? `<input class="input" style="flex:1" value="${esc(S.usuario)}" maxlength="20" onchange="S.usuario=this.value;salvar()" placeholder="Nome"><span class="mut">sem senha, entra direto</span>` : '<span class="mut">o Windows pergunta nome e senha na instalação</span>'}</div></div>
+        ${usuarioAuto ? `<input class="input" style="flex:1" value="${esc(S.usuario)}" maxlength="20" onchange="S.usuario=this.value;salvar()" placeholder="Nome"><span class="mut">a tela de login já mostra o usuário e pede pra criar a senha</span>` : '<span class="mut">o Windows pergunta nome e senha na instalação</span>'}</div></div>
     </div>
     <div class="mut" style="margin-top:14px;font-size:12.5px">Resumo: <b style="color:var(--tinta)">${S.lev.size}</b> itens de leveza (${esc(D.leveza.perfis[S.perfil]?.nome || 'personalizado')}) · <b style="color:var(--tinta)">${S.progs.size}</b> programas pré-marcados${S.modo === 'compilador' ? ` · backup de <b style="color:var(--tinta)">${S.bkSel.size}</b> itens em ${esc(S.bkHd)}` : ''} · substitutos que instalam sozinhos no 1º login: <b style="color:var(--tinta)">${[...S.alt].map(a => D.catalogo.itens.find(x => x.id === a)?.nome).filter(Boolean).join(', ') || 'nenhum'}</b> · o disco de instalação continua sendo escolhido na mão.</div></div>
     ${b ? `<div class="card"><div class="linha"><h2>${b.fim ? (b.ok ? 'ISO pronta!' : 'Parou') : 'Construindo...'}</h2><span class="espaco"></span>${!b.fim ? `<span class="mut">${esc(b.texto || '')}</span>` : ''}</div>
@@ -297,7 +313,7 @@ function construir() {
   if (falta.length) { ir('leveza'); return toast('Você tirou <b>' + esc(falta[0].nome) + '</b>: escolha pelo menos um ' + esc(falta[0].obrigatorio) + ' pra vir no lugar.', 8000); }
   const cfg = {
     modo: S.modo, iso: S.iso, edicao: S.edicao, saida: S.saida, perfil: S.perfil, leveza: [...S.lev], pastaBase: S.base,
-    alternativas: [...S.alt].filter(a => itensLeveza().some(i => S.lev.has(i.id) && (i.alternativas || []).includes(a))), locais: S.locais,
+    alternativas: [...S.alt].filter(a => itensLeveza().some(i => S.lev.has(i.id) && (i.alternativas || []).includes(a))), locais: S.locais, levarInstaladores: S.levar,
     usuario: { nome: S.usuario }, bibliotecas: S.libs || { python: [], node: [] },
     programas: [...S.progs].map(id => { const i = D.catalogo.itens.find(x => x.id === id); return { id, on: true, pasta: i?.escolhePasta && S.base ? S.base + '\\' + (i.pasta || i.nome) : null }; }),
     backup: { itens: [...S.bkSel], hd: S.bkHd, extras: S.bkExtras, senha: S.bkSenha },
@@ -327,14 +343,14 @@ function pgInstalar() {
     <button class="btn" onclick="abrirDesinstalar()"><svg><use href="#i-trash"/></svg>Desinstalar programas</button></div>
     <div class="card"><div class="grid2">
       <div class="campo"><label>Pasta base (instala tudo aqui; o C: fica só pro Windows)</label><div class="linha"><input class="input" style="flex:1" value="${esc(S.base)}" onchange="S.base=this.value;salvar()"><button class="btn" onclick="escolherBase()"><svg><use href="#i-folder"/></svg>Escolher</button></div></div>
-      <div class="campo"><label>Pastas com instaladores (usa daqui antes de baixar)</label><div class="linha"><input class="input" style="flex:1" value="${esc(S.locais.join('; '))}" onchange="S.locais=this.value.split(';').map(x=>x.trim()).filter(Boolean);salvar()"><button class="btn" onclick="addLocal()">+</button></div></div>
+      ${blocoLocais()}
     </div></div>
     ${filtrosApps()}<div id="grade">${gradeApps()}</div>
     <div class="acao"><div class="resumo"><b>${S.progs.size}</b> marcados · em <b>${esc(S.base || 'pasta padrão')}</b></div><span class="espaco"></span>
       ${rodando ? '<button class="btn" onclick="api().cancelar()">Parar depois do atual</button>' : ''}
       <button class="btn pri" onclick="instalar()" ${S.progs.size && !rodando ? '' : 'disabled'}>Instalar ${S.progs.size || ''}</button></div>`;
 }
-async function addLocal() { const p = await api().escolher_pasta(''); if (p) { S.locais.push(p); salvar(); render(); } }
+async function addLocal() { const p = await api().escolher_pasta(''); if (p) { S.locais.push(p); salvar(); verLocais(); render(); } }
 function pastaDe(i) { return i.escolhePasta && S.base ? S.base.replace(/\\$/, '') + '\\' + (i.pasta || i.nome) : null; }
 function instalar() {
   const ordemCat = D.catalogo.categorias;
@@ -449,6 +465,7 @@ function tratar(e) {
   else if (t === 'ajustes_estado') { S.ajEstado = e.estado; if (S.pagina === 'ajustes') render(); }
   else if (t === 'ajuste') { S.ajStatus[e.id] = e.status; if (S.pagina === 'ajustes') renderLista(); }
   else if (t === 'ajustes_fim') { toast('Ajustes terminados. Alguns só valem depois de reiniciar.', 7000); S.ajSel.clear(); }
+  else if (t === 'locais') { S.locaisInfo = e; if (['instalar', 'programas'].includes(S.pagina)) render(); }
   else if (t === 'instalados') { S.instalados = e.detectados; if (S.pagina === 'instalar') render(); }
   else if (t === 'inst') { S.instStatus[e.id] = { ...S.instStatus[e.id], ...e }; if (['instalar', 'restaurar'].includes(S.pagina)) { const g = $('grade'); if (g && S.pagina === 'instalar') g.innerHTML = gradeApps(); else render(); } }
   else if (t === 'inst_fim') { toast('Instalação terminada.'); api().detectar_instalados(); S.progs.clear(); render(); }
@@ -474,6 +491,7 @@ async function comecar() {
   $('versao').textContent = 'v' + D.versao + ' · MIT';
   S.base = s.base || D.manifesto?.pastaBase || D.basePadrao;
   S.locais = s.locais || D.locaisPadrao;
+  if (typeof s.levar === 'boolean') S.levar = s.levar;
   S.usuario = s.usuario || 'Light'; S.edicao = s.edicao || 'Windows 10 Pro'; S.bkHd = s.bkHd || '';
   S.saida = s.saida || ''; S.iso = s.iso || '';
   if (s.alt) S.alt = new Set(s.alt);

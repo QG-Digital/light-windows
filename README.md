@@ -28,7 +28,7 @@ O Creator pode gerar dois tipos de ISO:
 |---|---|---|
 | **Windows Lite** | 71 | Propaganda, telemetria e apps de fábrica. O resto continua. |
 | **Recomendado** | 147 | Bastante coisa. Store, Calculadora, Fotos, Defender e Update continuam. |
-| **Windows Light** | 208 | Tudo: sem Store, Edge, Defender, Update, Calculadora, Bloco de Notas, Paint, busca, impressão, tela de login e mitigação Spectre/Meltdown. |
+| **Windows Light** | 208 | Tudo: sem Store, Edge, Defender, Update, Calculadora, Bloco de Notas, Paint, busca, impressão e mitigação Spectre/Meltdown; usuário criado sozinho. |
 
 Cada item é opcional e tem um risco (*seguro*, *pode fazer falta*, *pode quebrar algo*). O que sai pode ter um substituto de código aberto que se instala sozinho no primeiro login: Edge → Firefox/Brave/Vivaldi, Bloco de Notas → Notepad++, Calculadora → Qalculate!, Fotos → ImageGlass, Paint → Pinta, busca → Everything, e por aí vai.
 
@@ -50,7 +50,13 @@ Precisa de Windows 10/11, [Python 3.12 ou 3.13](https://www.python.org/) e uns 4
    - `Gerar ISO do meu PC.cmd` → `saida\LightWindows.iso` (ajuste `iso_final\meu_pc_compilador.json` antes)
 4. Grave num pen drive com o [Rufus](https://rufus.ie) e instale. `Testar ISO na VirtualBox.cmd` cria uma VM pra testar antes.
 
-Instaladores que você já tem (Firefox, Steam, VLC...) podem ficar numa pasta `instaladores\` ao lado do projeto: o Light Studio usa daqui antes de baixar.
+### Pasta de instaladores (opcional)
+
+Não precisa ter nada: o que não estiver na pasta é baixado da internet. Se você já tem instaladores (`.exe`, `.msi`, `.zip`), escolha a pasta em **Programas** (no Creator e no painel). O Light Studio reconhece cada arquivo pelo nome (`FirefoxSetup.exe`, `vlc-3.0.24-win64.exe`, `gimp-3.0.4-setup.exe`...) e marca o programa com a etiqueta **na pasta**. No Creator dá pra levar esses instaladores pra dentro da ISO, e aí o Windows novo instala até sem internet. Uma pasta `instaladores\` ao lado do projeto ou `Instaladores\` na raiz de qualquer disco entra sozinha. Numa ISO pra distribuir, leve só instaladores que podem ser redistribuídos.
+
+### Usuário automático e primeiro login
+
+Com o usuário automático ligado, a conta (padrão `Light`) é criada pela própria instalação do Windows. A tela de login já mostra ela e pede pra criar a senha. Depois de entrar, enquanto os programas automáticos se instalam, uma tela "aguarde" fica por cima e fecha sozinha quando tudo acaba.
 
 ## Estrutura
 

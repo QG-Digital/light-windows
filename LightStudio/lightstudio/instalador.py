@@ -11,14 +11,14 @@ import urllib.request
 import webbrowser
 import zipfile
 
-from . import sistema
+from . import rede, sistema
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) LightStudio/1.0"
 OK_CODES = {0, 3010, 1641}
 
 
 def _get(url: str, timeout=60):
-    return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=timeout)
+    return rede.abrir(url, timeout)
 
 
 def baixar(url: str, destino: str, progresso) -> str:
@@ -37,12 +37,7 @@ def baixar(url: str, destino: str, progresso) -> str:
 
 
 def resolver_github(repo: str, padrao: str) -> tuple[str, str]:
-    with _get(f"https://api.github.com/repos/{repo}/releases/latest") as r:
-        dados = json.load(r)
-    for a in dados.get("assets", []):
-        if re.search(padrao, a["name"]):
-            return a["browser_download_url"], a["name"]
-    raise RuntimeError(f"nenhum arquivo do release {dados.get('tag_name')} combina com {padrao}")
+    return rede.github_ultimo(repo, padrao)
 
 
 def resolver_indice(base: str, padrao: str) -> tuple[str, str]:
@@ -51,7 +46,11 @@ def resolver_indice(base: str, padrao: str) -> tuple[str, str]:
     nomes = sorted(set(re.findall(padrao, html)))
     if not nomes:
         raise RuntimeError(f"não achei {padrao} em {base}")
-    return urllib.parse.urljoin(base, nomes[-1]), nomes[-1]
+    nome = nomes[-1]
+    # usa o link exato da página quando existir (ex.: voidtools lista "/Everything-...exe", na raiz do site)
+    m = re.search(r'href="([^"]*' + re.escape(nome) + r')"', html)
+    url = urllib.parse.urljoin(base, m.group(1) if m else nome)
+    return url, os.path.basename(urllib.parse.urlparse(url).path) or nome
 
 
 def _executar(arquivo: str, args: str, msi: bool, esperar: bool = True) -> int | None:
@@ -73,25 +72,100 @@ def modelo_ia(ram: int) -> str:
     return "qwen3:1.7b"
 
 
+EXT_LOCAL = (".exe", ".msi", ".zip", ".msix", ".msixbundle", ".7z")
+
+
+def _compacto(t: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", t.lower())
+
+
+def padroes_local(item: dict) -> list[str]:
+    """Como reconhecer o instalador do item numa pasta: o campo 'local' do catálogo e, se não tiver, o nome
+    do arquivo que ele baixaria (asset do GitHub, regex do índice, nome do arquivo)."""
+    if item.get("tipo") in ("store", "comando"):
+        return []
+    if item.get("local"):
+        return [item["local"]]
+    pads = []
+    for chave in ("asset", "regex"):
+        if item.get(chave):
+            pads.append(item[chave].lstrip("^"))
+    if item.get("arquivo"):
+        pads.append("^" + re.escape(item["arquivo"]) + "$")
+    return pads
+
+
+def _casa_nome(item: dict, arquivo: str) -> bool:
+    """Plano B: o arquivo começa com o nome do programa (ex.: 'gimp-3.0.4-setup.exe' -> GIMP).
+    Só nomes com 4+ letras e o que vem depois não pode ser letra (evita 'Git' casar 'GitHubDesktop')."""
+    nome = _compacto(re.sub(r"\(.*?\)", "", item.get("nome", "")))
+    if len(nome) < 4 or item.get("tipo") in ("store", "comando"):
+        return False
+    a = arquivo.lower()
+    comp = _compacto(a)
+    if not comp.startswith(nome):
+        return False
+    # acha onde o nome termina no texto original e olha o próximo caractere
+    n, pos = 0, 0
+    for pos, ch in enumerate(a):
+        if ch.isalnum():
+            n += 1
+        if n == len(nome):
+            break
+    prox = a[pos + 1:pos + 2]
+    return not prox.isalpha() or a[pos + 1:].startswith(("setup", "installer", "install", "win", "x64"))
+
+
 def achar_local(item: dict, pastas: list[str]) -> str | None:
-    """Procura o instalador do item nas pastas de instaladores locais (campo 'local' = regex do nome do arquivo)."""
-    rx = item.get("local")
-    if not rx:
-        return None
+    """Procura o instalador do item nas pastas de instaladores locais (até 2 níveis de subpasta).
+    Se tiver mais de um, fica com o mais novo."""
+    pads = []
+    for p in padroes_local(item):
+        try:
+            pads.append(re.compile(p, re.I))
+        except re.error:
+            pass
     melhor = None
     for p in pastas or []:
+        if not p or not os.path.isdir(p):
+            continue
         try:
-            for raiz, _, arqs in os.walk(p):
+            base_nivel = p.rstrip("\\/").count(os.sep)
+            for raiz, dirs, arqs in os.walk(p):
+                if raiz.rstrip("\\/").count(os.sep) - base_nivel >= 2:
+                    dirs[:] = []
                 for a in arqs:
-                    if re.search(rx, a, re.I):
+                    if not a.lower().endswith(EXT_LOCAL):
+                        continue
+                    if any(r.search(a) for r in pads) or (not item.get("local") and _casa_nome(item, a)):
                         c = os.path.join(raiz, a)
                         if not melhor or os.path.getmtime(c) > os.path.getmtime(melhor):
                             melhor = c
-                if raiz[len(p):].count(os.sep) >= 2:
-                    break
         except OSError:
             pass
     return melhor
+
+
+def reconhecer(itens: list[dict], pastas: list[str]) -> dict:
+    """Pra interface: quais itens têm instalador nas pastas e quais arquivos não foram reconhecidos."""
+    achados, usados = {}, set()
+    for it in itens:
+        c = achar_local(it, pastas)
+        if c:
+            achados[it["id"]] = {"arquivo": c, "nome": os.path.basename(c), "mb": round(os.path.getsize(c) / 1e6)}
+            usados.add(os.path.normcase(c))
+    soltos = []
+    for p in pastas or []:
+        if not os.path.isdir(p):
+            continue
+        try:
+            for a in sorted(os.listdir(p)):
+                c = os.path.join(p, a)
+                if a.lower().endswith(EXT_LOCAL) and os.path.isfile(c) and os.path.normcase(c) not in usados:
+                    soltos.append(a)
+        except OSError:
+            pass
+    return {"achados": achados, "soltos": soltos[:60]}
 
 
 def _desktop_publico() -> str:

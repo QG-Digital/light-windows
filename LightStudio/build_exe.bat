@@ -40,6 +40,6 @@ if "%LS_PUBLICO%"=="1" if exist "..\iso_final\payload_base\visual" (
   robocopy "..\iso_final\payload_base\visual" build\visual_publico /E /XF spwizimg.dll /NFL /NDL /NJH /NJS >nul
   set VIS=--add-data "build\visual_publico;visual"
 )
-.venv\Scripts\pyinstaller --noconfirm --clean --windowed --uac-admin --hidden-import pycdlib --collect-submodules pycdlib --name LightStudio --icon ui\assets\lightstudio.ico --add-data "ui;ui" --add-data "dados;dados" --add-data "engine;engine" %VIS% main.py >> build_exe.log 2>&1
+.venv\Scripts\pyinstaller --noconfirm --clean --windowed --uac-admin --hidden-import pycdlib --collect-submodules pycdlib --hidden-import certifi --collect-data certifi --name LightStudio --icon ui\assets\lightstudio.ico --add-data "ui;ui" --add-data "dados;dados" --add-data "engine;engine" %VIS% main.py >> build_exe.log 2>&1
 if exist dist\LightStudio\LightStudio.exe copy /y dist\LightStudio\LightStudio.exe "dist\LightStudio\LightStudio Creator.exe" >> build_exe.log 2>&1
 if exist "dist\LightStudio\LightStudio Creator.exe" (echo ok> build_exe.ok & echo Pronto: dist\LightStudio) else (echo Deu erro, veja build_exe.log)

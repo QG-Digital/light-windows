@@ -24,9 +24,11 @@ import time
 import traceback
 import uuid
 
-from . import backup, doacao, hardware, instalador, painel, sistema, unattend
+from . import backup, doacao, hardware, instalador, painel, rede, sistema, unattend
 
-VERSAO = "2.0.1"
+rede.ativar()   # certificados que funcionam em Windows recém-instalado (vale pra todo download)
+
+VERSAO = "2.0.2"
 AUTOR = "Felipe Indejejczak"
 EMPRESA = "QG.Digital"
 
@@ -138,6 +140,14 @@ class Api:
         except (OSError, ValueError):
             pass
         manifesto = self._carregar_manifesto() if self._app == "painel" else None
+        if self._app == "painel":
+            auto_pendente = any(p.get("auto") for p in (manifesto or {}).get("programas", [])) and \
+                not os.path.exists(os.path.join(LIGHT_DIR, "auto_instalado.flag"))
+            if not auto_pendente:   # nada automático pra instalar: libera a tela "aguarde" do 1º login
+                try:
+                    open(os.path.join(LIGHT_DIR, "aguarde.fim"), "w").close()
+                except OSError:
+                    pass
         locais = [p for p in (os.path.join(LIGHT_DIR, "pacotes"),
                               *[d["letra"] + "\\Instaladores" for d in discos],
                               # pasta "instaladores" ao lado do projeto ou do EXE
@@ -268,6 +278,15 @@ class Api:
             self._ev("backup_status", texto="")
         return self._thread(tarefa)
 
+    def reconhecer_locais(self, pastas: list, ids: list | None = None):
+        """Quais programas têm instalador nas pastas escolhidas (evento 'locais')."""
+        def tarefa():
+            itens = [c for c in self._catalogo["itens"] if not ids or c["id"] in set(ids)]
+            r = instalador.reconhecer(itens, [p for p in (pastas or []) if p])
+            self._ev("locais", **r)
+        threading.Thread(target=tarefa, daemon=True).start()
+        return True
+
     def tamanho_de(self, caminho: str):
         return abs(backup.tamanho(caminho, 30))
 
@@ -329,6 +348,9 @@ class Api:
             src = os.path.join(UI, "assets", arq)
             if os.path.isfile(src):
                 shutil.copy2(src, os.path.join(payload, arq))
+        aguarde = os.path.join(BASE, "engine", "aguarde.ps1")   # tela "aguarde" do 1º login
+        if os.path.isfile(aguarde):
+            shutil.copy2(aguarde, os.path.join(payload, "aguarde.ps1"))
         pac_dir = os.path.join(payload, "pacotes")
         programas = []
         for p in cfg.get("programas", []):
@@ -343,6 +365,19 @@ class Api:
                 item["arquivoLocal"] = os.path.join(LIGHT_DIR, "pacotes", os.path.basename(p["arquivo"]))
                 item["args"] = item.get("args") or "/S"
             programas.append({"item": item, "pasta": p.get("pasta"), "on": p.get("on", True)})
+        # instaladores locais dos programas marcados vão junto na ISO (funciona sem internet no Windows novo;
+        # o painel procura em C:\LightWindows\pacotes antes de baixar)
+        if cfg.get("levarInstaladores"):
+            levados, mb = 0, 0
+            for p in programas:
+                local = instalador.achar_local(p["item"], cfg.get("locais") or [])
+                if local and p["item"]["tipo"] != "pacote":
+                    os.makedirs(pac_dir, exist_ok=True)
+                    shutil.copy2(local, pac_dir)
+                    levados += 1
+                    mb += os.path.getsize(local) / 1e6
+                    log(f"  + {p['item']['nome']}: leva {os.path.basename(local)}")
+            log(f"Instaladores levados na ISO: {levados} ({mb:,.0f} MB)".replace(",", "."))
         # substitutos (navegador, calculadora, bloco de notas...): instalam sozinhos no 1º login
         ja = {p["item"]["id"] for p in programas}
         for aid in cfg.get("alternativas", []):
@@ -376,8 +411,8 @@ class Api:
         nome_u = (u.get("nome") or "Light") if "x:usuario_auto" in cfg.get("leveza", []) else None
         with open(os.path.join(payload, "autounattend.xml"), "w", encoding="utf-8") as f:
             f.write(unattend.gerar(cfg.get("edicao", "Windows 10 Pro"), nome_u, u.get("senha", ""), u.get("nomePc")))
-        if nome_u:
-            with open(os.path.join(payload, "criar_usuario.ps1"), "w", encoding="utf-8-sig") as f:
+        if nome_u:   # o SetupComplete roda este script (ver engine\build_iso.ps1)
+            with open(os.path.join(payload, "conta_light.ps1"), "w", encoding="utf-8-sig") as f:
                 f.write(unattend.script_usuario(nome_u, u.get("senha", "")))
         log(f"Pacote pronto: {len(programas)} programas no manifesto, usuário automático: {nome_u or 'não'}")
 

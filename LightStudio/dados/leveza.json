@@ -4010,8 +4010,8 @@
     },
     {
      "id": "x:usuario_auto",
-     "nome": "Entrar direto, sem login",
-     "desc": "Cria o usuário sozinho, sem senha, e entra direto toda vez (senha/conta Microsoft dá pra pôr depois em Configurações)",
+     "nome": "Criar o usuário sozinho",
+     "desc": "Cria o usuário sozinho: a tela de login já mostra ele e pede pra você criar a senha no 1º login",
      "perfis": [
       "light"
      ],

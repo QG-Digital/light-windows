@@ -109,6 +109,7 @@ select.input { padding-right: 28px; }
 .tag.nao { background: #ECEEF1; color: var(--tinta2); }
 .tag.parc { background: var(--ocre-fundo); color: var(--ocre); }
 .tag.iso, .tag.inst { background: var(--azul-fundo); color: var(--azul); }
+.tag.local { background: var(--verde-fundo); color: var(--verde); }
 
 /* caixinhas: marcada = quadrado aceso */
 .ck { appearance: none; width: 18px; height: 18px; border: 1.5px solid var(--linha2); border-radius: var(--r1); display: grid; place-items: center;

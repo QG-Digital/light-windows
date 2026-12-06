@@ -1,7 +1,7 @@
 """Light Studio - gera o autounattend.xml (respostas automáticas da instalação).
 
-Pula idioma, chave, contrato, região, rede, conta Microsoft e privacidade. Opcional: cria um
-usuário local sozinho (sem senha) e entra direto. NUNCA escolhe o disco: a tela de onde instalar
+Pula idioma, chave, contrato, região, rede, conta Microsoft e privacidade. Opcional: cria o
+usuário local sozinho; a tela de login já mostra ele e pede pra criar a senha no 1º login. NUNCA escolhe o disco: a tela de onde instalar
 continua manual, pra ninguém formatar o HD errado.
 Desenvolvido por Felipe Indejejczak - QG.Digital
 """
@@ -22,24 +22,29 @@ def gerar(edicao: str = "Windows 10 Pro", usuario: str | None = None, senha: str
     oobe_contas = ""
     if usuario:
         u = escape(usuario.strip()[:20] or "Light")
+        # Conta declarada no próprio oobeSystem (jeito oficial), SEM entrar sozinho. Antes ela era criada
+        # por script no 'specialize' + autologon com senha vazia: a troca do defaultuser0 pra ela falhava e o
+        # Windows caía em "Por que meu computador foi reiniciado?". Agora a tela de login mostra o usuário e,
+        # sem senha escolhida no Creator, o Windows pede pra criar a senha já no 1º login (o SetupComplete
+        # marca "precisa trocar a senha", ver script_usuario()).
         p = escape(senha or "")
-        # a conta é criada no 'specialize' por C:\\LightWindows\\criar_usuario.ps1 (escrito por script_usuario()),
-        # que independe do nome do grupo Administradores em pt-BR e se apaga depois de rodar
-        cria = r"powershell -NoProfile -ExecutionPolicy Bypass -File C:\LightWindows\criar_usuario.ps1"
         especializar = f"""
     <component name="Microsoft-Windows-Deployment" {_A}>
       <RunSynchronous>
-        <RunSynchronousCommand wcm:action="add"><Order>1</Order><Path>{escape(cria)}</Path></RunSynchronousCommand>
-        <RunSynchronousCommand wcm:action="add"><Order>2</Order><Path>reg add HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\OOBE /v BypassNRO /t REG_DWORD /d 1 /f</Path></RunSynchronousCommand>
+        <RunSynchronousCommand wcm:action="add"><Order>1</Order><Path>reg add HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\OOBE /v BypassNRO /t REG_DWORD /d 1 /f</Path></RunSynchronousCommand>
       </RunSynchronous>
     </component>"""
         oobe_contas = f"""
-      <AutoLogon>
-        <Enabled>true</Enabled>
-        <Username>{u}</Username>
-        <Password><Value>{p}</Value><PlainText>true</PlainText></Password>
-        <LogonCount>9999999</LogonCount>
-      </AutoLogon>"""
+      <UserAccounts>
+        <LocalAccounts>
+          <LocalAccount wcm:action="add">
+            <Name>{u}</Name>
+            <DisplayName>{u}</DisplayName>
+            <Group>Administrators</Group>
+            <Password><Value>{p}</Value><PlainText>true</PlainText></Password>
+          </LocalAccount>
+        </LocalAccounts>
+      </UserAccounts>"""
         hide_local = "<HideLocalAccountScreen>true</HideLocalAccountScreen>"
     else:
         hide_local = ""
@@ -104,24 +109,29 @@ def gerar(edicao: str = "Windows 10 Pro", usuario: str | None = None, senha: str
 
 
 def script_usuario(usuario: str, senha: str = "") -> str:
-    """Conteúdo de C:\\LightWindows\\criar_usuario.ps1 (vai no pacote da ISO)."""
+    """Conteúdo de C:\\LightWindows\\conta_light.ps1. Roda no SetupComplete (SYSTEM), depois que o Windows
+    criou a conta e antes da tela de login. Garante administrador (pelo SID, vale em qualquer idioma) e, se
+    não teve senha escolhida no Creator, marca "precisa criar a senha": no 1º login a tela já pede."""
     u = (usuario.strip()[:20] or "Light").replace("'", "")
-    p = (senha or "").replace("'", "''")
+    trocar = "0" if senha else "1"
     return f"""$ErrorActionPreference = 'Continue'
 $u = '{u}'
-$p = '{p}'
-if ($p) {{ New-LocalUser -Name $u -Password (ConvertTo-SecureString $p -AsPlainText -Force) -PasswordNeverExpires }}
-else {{ New-LocalUser -Name $u -NoPassword }}
-Add-LocalGroupMember -SID 'S-1-5-32-544' -Member $u
-Set-LocalUser -Name $u -PasswordNeverExpires $true
-# entra direto toda vez (sem tela de login); quem quiser senha muda depois em Configurações > Contas
-$wl = 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon'
-Set-ItemProperty $wl AutoAdminLogon '1'
-Set-ItemProperty $wl DefaultUserName $u
-Set-ItemProperty $wl DefaultPassword $p
-Set-ItemProperty $wl DefaultDomainName $env:COMPUTERNAME
-Remove-ItemProperty $wl AutoLogonCount -ErrorAction SilentlyContinue
+Add-LocalGroupMember -SID 'S-1-5-32-544' -Member $u -ErrorAction SilentlyContinue
+net accounts /maxpwage:unlimited | Out-Null      # a senha que a pessoa criar não vence (padrão do Windows: 42 dias)
 New-Item 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\PasswordLess\\Device' -Force | Out-Null
 Set-ItemProperty 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\PasswordLess\\Device' DevicePasswordLessBuildVersion 0 -Type DWord
-Remove-Item -LiteralPath $MyInvocation.MyCommand.Path -Force
+if ('{trocar}' -eq '1') {{
+  # senha vazia + "precisa trocar": na tela de login o Windows pede a senha nova (a atual fica em branco)
+  $x = [ADSI]"WinNT://./$u,user"
+  $x.SetPassword('')
+  $x.UserFlags.Value = $x.UserFlags.Value -band (-bnot 0x10000)   # tira "a senha nunca expira" (bloqueia a troca)
+  $x.Put('PasswordExpired', 1)
+  $x.SetInfo()
+}}
+# garante que ninguém entra sozinho
+$wl = 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon'
+Set-ItemProperty $wl AutoAdminLogon '0' -ErrorAction SilentlyContinue
+Remove-ItemProperty $wl DefaultPassword -ErrorAction SilentlyContinue
+Remove-ItemProperty $wl AutoLogonCount -ErrorAction SilentlyContinue
+Remove-Item -LiteralPath $MyInvocation.MyCommand.Path -Force -ErrorAction SilentlyContinue
 """
