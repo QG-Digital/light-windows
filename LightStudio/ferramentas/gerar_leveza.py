@@ -472,7 +472,7 @@ seg = [
     it("x:firewall_avisos", "Sem avisos da Central de Segurança", "Nada de 'ative o antivírus' na bandeja", SG, 1, reg=[
         reg("SOFT", r"Policies\Microsoft\Windows Defender Security Center\Notifications", "DisableEnhancedNotifications", 1),
         reg("SOFT", r"Microsoft\Windows\CurrentVersion\Run", "SecurityHealth", None, "DEL", rev="%windir%\\system32\\SecurityHealthSystray.exe")]),
-    it("x:spectre", "Sem mitigações Spectre/Meltdown", "Até 10-20% mais CPU em PC antigo; menos seguro", [], 2, reg=[
+    it("x:spectre", "Sem mitigações Spectre/Meltdown", "Até 10-20% mais CPU em PC antigo; menos seguro", SG, 2, reg=[
         reg("SYS", r"Control\Session Manager\Memory Management", "FeatureSettingsOverride", 3),
         reg("SYS", r"Control\Session Manager\Memory Management", "FeatureSettingsOverrideMask", 3)]),
 ]
@@ -482,12 +482,44 @@ grupo("Segurança (Defender)", "Só pra quem sabe o que está fazendo. Desligar 
 inst = [
     it("x:oobe_rede", "Instalar sem internet e sem conta Microsoft", "Pula a tela de rede/conta (BypassNRO)", TODOS, reg=[
         reg("SOFT", CU + r"\OOBE", "BypassNRO", 1)], soIso=True),
-    it("x:usuario_auto", "Criar usuário sozinho (sem senha)", "Não pergunta nome nem senha: entra direto no Windows", SG, 1, especial="usuario", soIso=True),
+    it("x:usuario_auto", "Entrar direto, sem login", "Cria o usuário sozinho, sem senha, e entra direto toda vez (senha/conta Microsoft dá pra pôr depois em Configurações)", SG, 1, especial="usuario", soIso=True),
+    it("x:senha_acordar", "Sem senha ao voltar da suspensão", "Acordou o PC, já está na área de trabalho", SG, 1,
+       pos=["powercfg /SETACVALUEINDEX SCHEME_CURRENT SUB_NONE CONSOLELOCK 0", "powercfg /SETDCVALUEINDEX SCHEME_CURRENT SUB_NONE CONSOLELOCK 0"],
+       pos_rev=["powercfg /SETACVALUEINDEX SCHEME_CURRENT SUB_NONE CONSOLELOCK 1", "powercfg /SETDCVALUEINDEX SCHEME_CURRENT SUB_NONE CONSOLELOCK 1"]),
     it("x:privacidade_oobe", "Sem as telas de privacidade", "Pula 'escolha as configurações de privacidade'", TODOS, reg=[
         reg("SOFT", PW + r"\OOBE", "DisablePrivacyExperience", 1)], soIso=True),
     it("x:requisitos", "Instalar em PC sem TPM/Secure Boot", "Pula a checagem de requisitos (útil se um dia for Win11)", TODOS, especial="requisitos", soIso=True),
 ]
 grupo("Instalação", "Telas que o instalador do Windows não vai mais perguntar.", inst)
+
+# ----------------------------------------------------------------------- substitutos (catálogo de programas)
+NAV = ["firefox", "brave", "vivaldi", "chrome", "librewolf", "opera", "operagx", "edge"]
+ALT = {
+    "x:edge": (NAV, "navegador"),
+    "app:Microsoft.WindowsCalculator": (["qalculate"], None),
+    "cap:Microsoft.Windows.Notepad*": (["notepadpp"], None),
+    "cap:Microsoft.Windows.MSPaint*": (["pinta"], None),
+    "app:Microsoft.MSPaint": (["pinta"], None),
+    "app:Microsoft.Windows.Photos": (["imageglass", "jpegview"], None),
+    "sys:Microsoft.Windows.Search_cw5n1h2txyewy": (["everything"], None),
+    "x:svc_wsearch": (["everything"], None),
+    "feat:SearchEngine-Client-Package": (["everything"], None),
+    "app:Microsoft.ScreenSketch": (["sharex"], None),
+    "app:Microsoft.ZuneVideo": (["vlc", "mpchc"], None),
+    "app:Microsoft.ZuneMusic": (["vlc"], None),
+    "cap:Media.WindowsMediaPlayer*": (["vlc", "mpchc"], None),
+    "cap:Microsoft.Windows.WordPad*": (["onlyoffice", "wordcraft"], None),
+    "app:microsoft.windowscommunicationsapps": (["thunderbird", "betterbird"], None),
+    "app:Microsoft.WindowsStore": (["store_volta"], None),
+    "feat:Printing-PrintToPDFServices-Features": (["sumatra"], None),
+    "app:Microsoft.WindowsCamera": ([], None),
+}
+for g in grupos:
+    for i in g["itens"]:
+        if i["id"] in ALT:
+            i["alternativas"], obrig = ALT[i["id"]]
+            if obrig:
+                i["obrigatorio"] = obrig
 
 # ----------------------------------------------------------------------- saída
 PERFIS = {
@@ -496,6 +528,19 @@ PERFIS = {
     "light": {"nome": "Windows Light", "desc": "A capa da gaita: sem Store, Edge, Defender, Update, Calculadora, Bloco de Notas... Monte do zero pelo Light Studio."},
 }
 saida = {"versao": 2, "perfis": PERFIS, "grupos": grupos}
+
+# itens que NÃO podem ser aplicados dentro da ISO (travam a tela "Um momento..." da instalação).
+# O compilador pula esses; o painel aplica depois do Windows instalado.
+NAO_ISO = {
+    "x:svc_msaccount": 'Desligar o serviço de conta Microsoft durante a instalação trava o Windows em "Um momento…". Na ISO ele fica ligado; desligue depois, pelo painel.',
+    "sys:Microsoft.AAD.BrokerPlugin_cw5n1h2txyewy": "A tela de boas-vindas do Windows usa esse componente. Na ISO ele fica; dá pra tirar depois, pelo painel.",
+    "sys:Microsoft.Windows.OOBENetworkCaptivePortal_cw5n1h2txyewy": "Usado pela tela de boas-vindas do Windows. Na ISO ele fica.",
+}
+for _g in grupos:
+    for _i in _g["itens"]:
+        if _i["id"] in NAO_ISO:
+            _i["naoIso"] = True
+            _i["nota"] = NAO_ISO[_i["id"]]
 n = sum(len(g["itens"]) for g in grupos)
 ids = [i["id"] for g in grupos for i in g["itens"]]
 assert len(ids) == len(set(ids)), "id repetido"

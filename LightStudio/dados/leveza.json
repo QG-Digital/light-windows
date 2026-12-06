@@ -579,7 +579,9 @@
      "perfis": [
       "light"
      ],
-     "risco": 1
+     "risco": 1,
+     "naoIso": true,
+     "nota": "A tela de boas-vindas do Windows usa esse componente. Na ISO ele fica; dá pra tirar depois, pelo painel."
     },
     {
      "id": "sys:Microsoft.Windows.CapturePicker_cw5n1h2txyewy",
@@ -606,7 +608,9 @@
      "perfis": [
       "light"
      ],
-     "risco": 0
+     "risco": 0,
+     "naoIso": true,
+     "nota": "Usado pela tela de boas-vindas do Windows. Na ISO ele fica."
     },
     {
      "id": "sys:Windows.CBSPreview_cw5n1h2txyewy",
@@ -1592,7 +1596,9 @@
        3
       ]
      ],
-     "tarefas": []
+     "tarefas": [],
+     "naoIso": true,
+     "nota": "Desligar o serviço de conta Microsoft durante a instalação trava o Windows em \"Um momento…\". Na ISO ele fica ligado; desligue depois, pelo painel."
     },
     {
      "id": "x:svc_netlogon_lmhosts",

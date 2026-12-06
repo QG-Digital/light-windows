@@ -65,6 +65,7 @@ def gerar(edicao: str = "Windows 10 Pro", usuario: str | None = None, senha: str
         <ProductKey><Key>{chave}</Key><WillShowUI>OnError</WillShowUI></ProductKey>
       </UserData>
       <DynamicUpdate><Enable>false</Enable><WillShowUI>OnError</WillShowUI></DynamicUpdate>
+      <ImageInstall><OSImage><WillShowUI>Always</WillShowUI></OSImage></ImageInstall>
     </component>
   </settings>
   <settings pass="specialize">
@@ -74,7 +75,7 @@ def gerar(edicao: str = "Windows 10 Pro", usuario: str | None = None, senha: str
       <OEMInformation>
         <Manufacturer>Light Windows - QG.Digital</Manufacturer>
         <Model>Light Windows 10 - desenvolvido por Felipe Indejejczak</Model>
-        <SupportURL>https://qg-digital.github.io/institucional/</SupportURL>
+        <SupportURL>https://felqgdigital.com.br/</SupportURL>
         <Logo>C:\\Windows\\System32\\oemlogo.bmp</Logo>
       </OEMInformation>
     </component>{especializar}

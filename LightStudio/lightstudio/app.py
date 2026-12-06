@@ -26,7 +26,7 @@ import uuid
 
 from . import backup, doacao, hardware, instalador, painel, sistema, unattend
 
-VERSAO = "2.0.0"
+VERSAO = "2.0.1"
 AUTOR = "Felipe Indejejczak"
 EMPRESA = "QG.Digital"
 
@@ -121,6 +121,11 @@ class Api:
             return {}
 
     # ------------------------------------------------------------ início
+    def _nao_iso(self):
+        """Itens que travam a instalação se forem aplicados dentro da ISO (ex.: serviço de conta Microsoft
+        desligado deixa o Windows preso em "Um momento..."). Na ISO eles ficam; o painel aplica depois."""
+        return {i["id"] for g in self._leveza["grupos"] for i in g["itens"] if i.get("naoIso")}
+
     def iniciar(self):
         discos = sistema.discos()
         outros = sorted([d for d in discos if not d["sistema"]], key=lambda d: -d["livreGB"])
@@ -380,7 +385,7 @@ class Api:
         passo(2, "Preparando a imagem do Windows")
         engine_cfg = {
             "iso": cfg["iso"], "edicao": cfg.get("edicao", "Windows 10 Pro"), "trabalho": trab, "saida": cfg["saida"],
-            "rotulo": "LIGHT_WINDOWS", "leveza": os.path.join(DADOS, "leveza.json"), "remover": cfg.get("leveza", []),
+            "rotulo": "LIGHT_WINDOWS", "leveza": os.path.join(DADOS, "leveza.json"), "remover": [i for i in cfg.get("leveza", []) if i not in self._nao_iso()],
             "perfil": cfg.get("perfil"), "modo": modo, "payload": payload, "drivers": pasta_drivers,
             "exportarDrivers": bool(pasta_drivers),
             "appExe": sys.executable if getattr(sys, "frozen", False) else "",

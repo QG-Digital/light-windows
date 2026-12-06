@@ -14,7 +14,20 @@ if exist .venv if "%VOK%"=="0" (
   move .venv "..\_to_delete\venv_antigo_%RANDOM%" >> build_exe.log 2>&1
 )
 if not exist .venv\Scripts\python.exe (
-  py -3.13 -m venv .venv >> build_exe.log 2>&1 || py -3.12 -m venv .venv >> build_exe.log 2>&1 || py -3 -m venv .venv >> build_exe.log 2>&1 || python -m venv .venv >> build_exe.log 2>&1
+  py -3.13 -m venv .venv >> build_exe.log 2>&1 || py -3.12 -m venv .venv >> build_exe.log 2>&1 || py -3 -m venv .venv >> build_exe.log 2>&1
+)
+rem Python instalado fora do PATH e sem o "py" (ex.: direto no A:\): tenta os lugares conhecidos
+for %%P in ("A:\python.exe" "A:\Python313\python.exe" "A:\Programas\Python313\python.exe" "%LOCALAPPDATA%\Programs\Python\Python313\python.exe" "%ProgramFiles%\Python313\python.exe") do (
+  if not exist .venv\Scripts\python.exe if exist %%P %%P -m venv .venv >> build_exe.log 2>&1
+)
+if not exist .venv\Scripts\python.exe python -m venv .venv >> build_exe.log 2>&1
+if not exist .venv\Scripts\python.exe (
+  echo.
+  echo  ERRO: nao achei o Python 3.13 neste PC.
+  echo  Instale o E:\Claude\WindowsCustom\instaladores\python-3.13.17-amd64.exe marcando "Add python.exe to PATH".
+  echo  Detalhes em LightStudio\build_exe.log
+  echo ERRO: sem Python >> build_exe.log
+  exit /b 1
 )
 .venv\Scripts\python -c "import sys;print(sys.version)" >> build_exe.log 2>&1
 .venv\Scripts\python -m pip install --disable-pip-version-check -q -r requirements.txt >> build_exe.log 2>&1

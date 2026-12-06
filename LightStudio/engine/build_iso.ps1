@@ -366,7 +366,7 @@ try {
     # 6d. identidade + Light Studio dentro do Windows
     Set-Reg SOFT "$CUS\OEMInformation" Manufacturer 'Light Windows - QG.Digital' 'REG_SZ'
     Set-Reg SOFT "$CUS\OEMInformation" Model 'Light Windows 10 - desenvolvido por Felipe Indejejczak' 'REG_SZ'
-    Set-Reg SOFT "$CUS\OEMInformation" SupportURL 'https://qg-digital.github.io/institucional/' 'REG_SZ'
+    Set-Reg SOFT "$CUS\OEMInformation" SupportURL 'https://felqgdigital.com.br/' 'REG_SZ'
     $LW = "$mount\LightWindows"
     New-Item -ItemType Directory -Path $LW -Force | Out-Null
     if ($cfg.payload -and (Test-Path $cfg.payload)) {

@@ -159,7 +159,7 @@ function itemHtml(i, sel, painel) {
     const c = D.catalogo.itens.find(x => x.id === a); return c ? `<button class="chip ${S.alt.has(a) ? 'on' : ''}" onclick="event.preventDefault();event.stopPropagation();toggleAlt('${a}')">${esc(c.nome)}</button>` : ''; }).join('')}</div>` : '';
   return `<label class="item"><input type="checkbox" class="ck" ${sel.has(i.id) ? 'checked' : ''} onchange="marcar('${i.id}',this.checked)">
     <div><div class="nm">${esc(i.nome)}</div>${i.desc ? `<div class="ds">${esc(i.desc)}</div>` : ''}${alts}</div>
-    <div class="dir">${st}${tagEst}<span class="tag r${i.risco}">${RISCO[i.risco]}</span></div></label>`;
+    <div class="dir">${st}${tagEst}${!painel && i.naoIso ? `<span class="tag iso" title="${esc(i.nota || '')}">aplica depois, no painel</span>` : ''}<span class="tag r${i.risco}">${RISCO[i.risco]}</span></div></label>`;
 }
 function toggleAlt(a) { S.alt.has(a) ? S.alt.delete(a) : S.alt.add(a); salvar(); renderLista(); }
 function faltaObrigatorio() {

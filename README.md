@@ -2,7 +2,7 @@
 
 **Leve. Limpo. Seu.** Um Windows 10 leve, montado do seu jeito a partir da ISO **oficial** da Microsoft.
 
-Feito pela [QG.Digital](https://qg-digital.github.io/institucional/) · desenvolvido por **Felipe Indejejczak** · **código aberto (MIT)**
+Feito pela [QG.Digital](https://felqgdigital.com.br/) · desenvolvido por **Felipe Indejejczak** · **código aberto (MIT)**
 
 [**⬇ Baixar o Light Studio Creator**](https://github.com/QG-Digital/light-windows/releases/latest/download/LightStudio-Creator-Windows.zip) · [Todas as versões](https://github.com/QG-Digital/light-windows/releases)
 
