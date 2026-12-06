@@ -1705,7 +1705,9 @@
      "risco": 0,
      "tarefas": [
       "Microsoft\\Windows\\CloudExperienceHost\\CreateObjectTask"
-     ]
+     ],
+     "naoIso": true,
+     "nota": "Desliga a tarefa do CloudExperienceHost, que desenha o primeiro uso. Na ISO ela fica; o painel aplica depois."
     },
     {
      "id": "x:tf_family",
@@ -2967,7 +2969,9 @@
        "DWORD",
        null
       ]
-     ]
+     ],
+     "naoIso": true,
+     "nota": "A animação 'Olá' do primeiro login faz parte do fluxo que trava em 'Um momento…'. Na ISO ela fica; o painel aplica depois."
     },
     {
      "id": "x:menu_limpo",

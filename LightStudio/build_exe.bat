@@ -24,7 +24,7 @@ if not exist .venv\Scripts\python.exe python -m venv .venv >> build_exe.log 2>&1
 if not exist .venv\Scripts\python.exe (
   echo.
   echo  ERRO: nao achei o Python 3.13 neste PC.
-  echo  Instale o E:\Claude\WindowsCustom\instaladores\python-3.13.17-amd64.exe marcando "Add python.exe to PATH".
+  echo  Instale o ..\instaladores\python-3.13.17-amd64.exe marcando "Add python.exe to PATH".
   echo  Detalhes em LightStudio\build_exe.log
   echo ERRO: sem Python >> build_exe.log
   exit /b 1
@@ -40,6 +40,6 @@ if "%LS_PUBLICO%"=="1" if exist "..\iso_final\payload_base\visual" (
   robocopy "..\iso_final\payload_base\visual" build\visual_publico /E /XF spwizimg.dll /NFL /NDL /NJH /NJS >nul
   set VIS=--add-data "build\visual_publico;visual"
 )
-.venv\Scripts\pyinstaller --noconfirm --clean --windowed --uac-admin --hidden-import pycdlib --collect-submodules pycdlib --hidden-import certifi --collect-data certifi --name LightStudio --icon ui\assets\lightstudio.ico --add-data "ui;ui" --add-data "dados;dados" --add-data "engine;engine" %VIS% main.py >> build_exe.log 2>&1
+.venv\Scripts\python -m PyInstaller --noconfirm --clean --windowed --uac-admin --hidden-import pycdlib --collect-submodules pycdlib --hidden-import certifi --collect-data certifi --name LightStudio --icon ui\assets\lightstudio.ico --add-data "ui;ui" --add-data "dados;dados" --add-data "engine;engine" %VIS% main.py >> build_exe.log 2>&1
 if exist dist\LightStudio\LightStudio.exe copy /y dist\LightStudio\LightStudio.exe "dist\LightStudio\LightStudio Creator.exe" >> build_exe.log 2>&1
 if exist "dist\LightStudio\LightStudio Creator.exe" (echo ok> build_exe.ok & echo Pronto: dist\LightStudio) else (echo Deu erro, veja build_exe.log)

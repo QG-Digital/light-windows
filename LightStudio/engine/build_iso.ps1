@@ -423,12 +423,15 @@ try {
     $iniciar = @(
         '@echo off',
         'title Light Windows',
+        'echo [%time%] iniciar.cmd inicio >> C:\LightWindows\iniciar.log',
         'if exist "C:\LightWindows\aguarde.ps1" if not exist "C:\LightWindows\auto_instalado.flag" start "" powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "C:\LightWindows\aguarde.ps1"',
+        'echo [%time%] checando WebView2 >> C:\LightWindows\iniciar.log',
         'reg query "HKLM\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" /v pv >nul 2>&1 || (',
         '  if exist "C:\LightWindows\MicrosoftEdgeWebView2RuntimeInstallerX64.exe" "C:\LightWindows\MicrosoftEdgeWebView2RuntimeInstallerX64.exe" /silent /install',
         '  if exist "C:\LightWindows\MicrosoftEdgeWebview2Setup.exe" "C:\LightWindows\MicrosoftEdgeWebview2Setup.exe" /silent /install',
         ')',
         $(if (@($pos | Where-Object { $_ -like 'compact *' }).Count) { 'if not exist "C:\LightWindows\compactos.ok" (echo.> "C:\LightWindows\compactos.ok" & start "Light Windows - comprimindo" /min /low cmd /c compact /compactos:always)' } else { 'rem' }),
+        'echo [%time%] abrindo Light Studio >> C:\LightWindows\iniciar.log',
         'if exist "C:\LightWindows\LightStudio\LightStudio.exe" powershell -NoProfile -WindowStyle Hidden -Command "Start-Process ''C:\LightWindows\LightStudio\LightStudio.exe'' -Verb RunAs"'
     )
     [IO.File]::WriteAllLines("$LW\iniciar.cmd", [string[]]$iniciar, [Text.Encoding]::ASCII)
@@ -442,11 +445,13 @@ try {
 
     # SetupComplete: roda como SYSTEM no fim da instalação, antes do primeiro login
     $sc = @('@echo off', 'set LOG=C:\LightWindows\setupcomplete.log', 'echo Light Windows %date% %time% > %LOG%')
-    $sc += 'if exist "C:\LightWindows\MicrosoftEdgeWebView2RuntimeInstallerX64.exe" "C:\LightWindows\MicrosoftEdgeWebView2RuntimeInstallerX64.exe" /silent /install >> %LOG% 2>&1'
-    $sc += 'if exist "C:\LightWindows\MicrosoftEdgeWebview2Setup.exe" "C:\LightWindows\MicrosoftEdgeWebview2Setup.exe" /silent /install >> %LOG% 2>&1'
-    foreach ($c in $pos) { if ($c -like 'compact *') { continue }; $sc += "$c >> %LOG% 2>&1" }
+    # WebView2 NAO fica aqui (v2.0.3): quem instala e o iniciar.cmd, depois da tela de aguarde
+    $n = 0
+    foreach ($c in $pos) { if ($c -like 'compact *') { continue }; $n++; $sc += "echo [%time%] passo $n inicio >> %LOG%"; $sc += "$c >> %LOG% 2>&1"; $sc += "echo [%time%] passo $n fim >> %LOG%" }
     # conta do usuário automático: administrador, senha que não vence e o acerto do 1º login (ver lightstudio\unattend.py)
+    $sc += 'echo [%time%] inicio conta >> %LOG%'
     $sc += 'if exist "C:\LightWindows\conta_light.ps1" powershell -NoProfile -ExecutionPolicy Bypass -File "C:\LightWindows\conta_light.ps1" >> %LOG% 2>&1'
+    $sc += 'echo [%time%] fim conta >> %LOG%'
     $sc += 'echo pronto %date% %time% >> %LOG%'
     New-Item -ItemType Directory -Path "$mount\Windows\Setup\Scripts" -Force | Out-Null
     [IO.File]::WriteAllLines("$mount\Windows\Setup\Scripts\SetupComplete.cmd", [string[]]$sc, [Text.Encoding]::ASCII)

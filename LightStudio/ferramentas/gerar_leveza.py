@@ -535,6 +535,8 @@ NAO_ISO = {
     "x:svc_msaccount": 'Desligar o serviço de conta Microsoft durante a instalação trava o Windows em "Um momento…". Na ISO ele fica ligado; desligue depois, pelo painel.',
     "sys:Microsoft.AAD.BrokerPlugin_cw5n1h2txyewy": "A tela de boas-vindas do Windows usa esse componente. Na ISO ele fica; dá pra tirar depois, pelo painel.",
     "sys:Microsoft.Windows.OOBENetworkCaptivePortal_cw5n1h2txyewy": "Usado pela tela de boas-vindas do Windows. Na ISO ele fica.",
+    "x:tf_cloud": "Desliga a tarefa do CloudExperienceHost, que desenha o primeiro uso. Na ISO ela fica; o painel aplica depois.",
+    "x:primeira_animacao": "A animação 'Olá' do primeiro login faz parte do fluxo que trava em 'Um momento…'. Na ISO ela fica; o painel aplica depois.",
 }
 for _g in grupos:
     for _i in _g["itens"]:
