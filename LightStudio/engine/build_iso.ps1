@@ -526,7 +526,12 @@ try {
         Copy-Item $un (Join-Path $isoDir 'autounattend.xml') -Force
         Log '  + respostas automáticas (o disco continua manual: ninguém formata o HD errado)'
     }
-    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'oscdimg.ps1') -Pasta $isoDir -Saida $cfg.saida -Rotulo $cfg.rotulo -Log $logFile -AppExe "$($cfg.appExe)" -Python "$($cfg.python)" | Out-Null
+    # o PowerShell 5 some com argumento vazio ("") ao chamar outro programa: só passa -AppExe/-Python se tiver valor
+    $oArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $PSScriptRoot 'oscdimg.ps1'),
+               '-Pasta', $isoDir, '-Saida', $cfg.saida, '-Rotulo', $cfg.rotulo, '-Log', $logFile)
+    if ($cfg.appExe) { $oArgs += @('-AppExe', $cfg.appExe) }
+    if ($cfg.python) { $oArgs += @('-Python', $cfg.python) }
+    & powershell.exe @oArgs | Out-Null
     if ($LASTEXITCODE -ne 0 -or -not (Test-Path $cfg.saida)) { throw 'Não deu pra gerar a ISO (oscdimg). Rode "Continuar ISO.cmd" depois de instalar o Windows ADK.' }
     Remove-Item $isoDir, $mount, $bm -Recurse -Force -ErrorAction SilentlyContinue
     $min = [int]((Get-Date) - $st.T0).TotalMinutes
