@@ -424,6 +424,7 @@ try {
         '@echo off',
         'title Light Windows',
         'echo [%time%] iniciar.cmd inicio >> C:\LightWindows\iniciar.log',
+        'echo.> C:\LightWindows\logou.flag',
         'if exist "C:\LightWindows\aguarde.ps1" if not exist "C:\LightWindows\auto_instalado.flag" start "" powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "C:\LightWindows\aguarde.ps1"',
         'echo [%time%] checando WebView2 >> C:\LightWindows\iniciar.log',
         'reg query "HKLM\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" /v pv >nul 2>&1 || (',
@@ -435,6 +436,40 @@ try {
         'if exist "C:\LightWindows\LightStudio\LightStudio.exe" powershell -NoProfile -WindowStyle Hidden -Command "Start-Process ''C:\LightWindows\LightStudio\LightStudio.exe'' -Verb RunAs"'
     )
     [IO.File]::WriteAllLines("$LW\iniciar.cmd", [string[]]$iniciar, [Text.Encoding]::ASCII)
+    # vigia do 1º uso (v2.0.3): se o "Um momento..." travar (conta temporária defaultuser0 presa), reinicia
+    # o PC UMA vez, que é o que destrava. Depois do 1º login apaga o defaultuser0 que sobrar e se apaga.
+    # Só é agendado com usuário automático (ver o SetupComplete): sem ele a pessoa digita nome e senha
+    # nas telas do Windows e um reinício no meio atrapalharia.
+    $vigia = @(
+        '# Light Windows - vigia do primeiro uso (gerado pelo Light Studio). QG.Digital - Felipe Indejejczak',
+        '$LW = ''C:\LightWindows''',
+        'function L($t) { Add-Content -Path "$LW\vigia.log" -Value ("[{0}] {1}" -f (Get-Date -Format ''dd/MM HH:mm:ss''), $t) }',
+        'function Limpar {',
+        '  Start-Sleep -Seconds 60',
+        '  $d = Get-LocalUser -Name ''defaultuser0'' -ErrorAction SilentlyContinue',
+        '  if ($d) {',
+        '    $emUso = Get-CimInstance Win32_Process -Filter "Name=''explorer.exe''" -ErrorAction SilentlyContinue | Where-Object { (Invoke-CimMethod -InputObject $_ -MethodName GetOwner -ErrorAction SilentlyContinue).User -eq ''defaultuser0'' }',
+        '    if (-not $emUso) {',
+        '      Remove-LocalUser -Name ''defaultuser0'' -ErrorAction SilentlyContinue',
+        '      Get-CimInstance Win32_UserProfile -ErrorAction SilentlyContinue | Where-Object { $_.LocalPath -like ''*\defaultuser0*'' -and -not $_.Loaded } | Remove-CimInstance -ErrorAction SilentlyContinue',
+        '      L ''defaultuser0 apagado''',
+        '    }',
+        '  }',
+        '  & schtasks.exe /Delete /TN ''LightWindows\Vigia'' /F | Out-Null',
+        '  L ''vigia terminou e se apagou''',
+        '}',
+        'L ''vigia inicio''',
+        '$fim = (Get-Date).AddMinutes(12)',
+        'while ((Get-Date) -lt $fim) {',
+        '  if (Test-Path "$LW\logou.flag") { L ''alguem entrou no Windows''; Limpar; exit }',
+        '  Start-Sleep -Seconds 15',
+        '}',
+        'if (Test-Path "$LW\vigia_reiniciou.flag") { L ''12 min sem login, mas ja reiniciou uma vez: nao reinicia de novo''; exit }',
+        'New-Item "$LW\vigia_reiniciou.flag" -ItemType File -Force | Out-Null',
+        'L ''12 min sem login (provavel trava no Um momento): reiniciando''',
+        '& shutdown.exe /r /f /t 10 /c "Light Windows: terminando a instalacao, o PC vai reiniciar."'
+    )
+    [IO.File]::WriteAllLines("$LW\vigia.ps1", [string[]]$vigia, (New-Object Text.UTF8Encoding $true))
     if (Test-Path "$LW\LightStudio\LightStudio.exe") {
         $ico = 'C:\LightWindows\LightStudio\LightStudio.exe,0'
         Novo-Atalho "$mount\Users\Public\Desktop\Light Studio.lnk" 'C:\LightWindows\LightStudio\LightStudio.exe' $ico
@@ -449,6 +484,9 @@ try {
     $n = 0
     foreach ($c in $pos) { if ($c -like 'compact *') { continue }; $n++; $sc += "echo [%time%] passo $n inicio >> %LOG%"; $sc += "$c >> %LOG% 2>&1"; $sc += "echo [%time%] passo $n fim >> %LOG%" }
     # conta do usuário automático: administrador, senha que não vence e o acerto do 1º login (ver lightstudio\unattend.py)
+    # vigia do 1º uso: só com usuário automático (o conta_light.ps1 existe e ainda não rodou)
+    $sc += 'if exist "C:\LightWindows\conta_light.ps1" schtasks /Create /TN "LightWindows\Vigia" /SC ONSTART /RU SYSTEM /RL HIGHEST /F /TR "powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File C:\LightWindows\vigia.ps1" >> %LOG% 2>&1'
+    $sc += 'if exist "C:\LightWindows\conta_light.ps1" schtasks /Run /TN "LightWindows\Vigia" >> %LOG% 2>&1'
     $sc += 'echo [%time%] inicio conta >> %LOG%'
     $sc += 'if exist "C:\LightWindows\conta_light.ps1" powershell -NoProfile -ExecutionPolicy Bypass -File "C:\LightWindows\conta_light.ps1" >> %LOG% 2>&1'
     $sc += 'echo [%time%] fim conta >> %LOG%'

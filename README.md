@@ -15,7 +15,7 @@ Um código só gera dois EXEs:
 | Programa | Onde roda | O que faz |
 |---|---|---|
 | **LightStudio Creator.exe** | no PC que você usa hoje | Dá uma nota de 1 a 5 estrelas pro hardware e sugere um perfil. Você escolhe o que sai do Windows (210 itens), o que volta instalado (106 programas) e o que vai pro backup em outro HD (projetos, saves, mods de Minecraft, mapas, pastas). Depois o **compilador** gera a ISO a partir da ISO original da Microsoft. |
-| **LightStudio.exe** (painel) | dentro do Windows novo | Painel no estilo do [Winhance](https://github.com/memstechtips/winhance): instala e desinstala programas por categoria numa pasta base fora do C:, liga e desliga ajustes (e desfaz), ativa HDs que estão offline ou sem letra, deixa Python/Node/Git/NSIS no PATH, ferramentas de manutenção e devolve o backup no lugar. |
+| **LightStudio.exe** (painel) | dentro do Windows novo | Conecta a conta do GitHub (opcional) e prepara disco não alocado. Painel no estilo do [Winhance](https://github.com/memstechtips/winhance): instala e desinstala programas por categoria numa pasta base fora do C:, liga e desliga ajustes (e desfaz), ativa HDs que estão offline ou sem letra, deixa Python/Node/Git/NSIS no PATH, ferramentas de manutenção e devolve o backup no lugar. |
 
 O Creator pode gerar dois tipos de ISO:
 
@@ -28,9 +28,9 @@ O Creator pode gerar dois tipos de ISO:
 |---|---|---|
 | **Windows Lite** | 71 | Propaganda, telemetria e apps de fábrica. O resto continua. |
 | **Recomendado** | 147 | Bastante coisa. Store, Calculadora, Fotos, Defender e Update continuam. |
-| **Windows Light** | 208 | Tudo: sem Store, Edge, Defender, Update, Calculadora, Bloco de Notas, Paint, busca, impressão e mitigação Spectre/Meltdown; usuário criado sozinho. |
+| **Windows Light** | 206 | Tudo: sem Store, Edge, Calculadora, Bloco de Notas, Paint, busca, impressão e mitigação Spectre/Meltdown; usuário criado sozinho. Defender e Windows Update desligado de vez ficam pra depois, no painel. |
 
-Cada item é opcional e tem um risco (*seguro*, *pode fazer falta*, *pode quebrar algo*). O que sai pode ter um substituto de código aberto que se instala sozinho no primeiro login: Edge → Firefox/Brave/Vivaldi, Bloco de Notas → Notepad++, Calculadora → Qalculate!, Fotos → ImageGlass, Paint → Pinta, busca → Everything, e por aí vai.
+Cada item é opcional e tem um risco (*seguro*, *pode fazer falta*, *pode quebrar algo*). No modo "meu PC", o que sai pode ter um substituto de código aberto que se instala sozinho no primeiro login: Edge → Firefox/Brave/Vivaldi, Bloco de Notas → Notepad++, Calculadora → Qalculate!, Fotos → ImageGlass, Paint → Pinta, busca → Everything, e por aí vai. A **ISO pronta** vem limpa: não instala programa nenhum. Na área de trabalho só tem a Lixeira e o Light Studio, e é nele que você escolhe navegador, calculadora, player e o resto, na pasta que quiser.
 
 ## Regras que o Light Studio respeita
 
@@ -56,7 +56,7 @@ Não precisa ter nada: o que não estiver na pasta é baixado da internet. Se vo
 
 ### Usuário automático e primeiro login
 
-Com o usuário automático ligado, a conta (padrão `Light`) é criada pela própria instalação do Windows. A tela de login já mostra ela e pede pra criar a senha. Depois de entrar, enquanto os programas automáticos se instalam, uma tela "aguarde" fica por cima e fecha sozinha quando tudo acaba.
+Com o usuário automático ligado, a conta (padrão `Light`) é criada pela própria instalação do Windows, sem senha, e o Windows entra direto nela. A primeira tela do Light Studio pergunta o seu nome e uma senha (opcional). Enquanto o Windows termina de se preparar, uma tela "aguarde" fica por cima e fecha sozinha quando o Light Studio abre. Se a instalação ficar parada em "Um momento…" por mais de 12 minutos, o PC reinicia sozinho uma vez, que é o que destrava.
 
 ## Estrutura
 

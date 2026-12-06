@@ -1,6 +1,6 @@
 ﻿# Light Windows - tela de "aguarde" do 1º login (Light Studio)
-# Fica por cima de tudo enquanto o Windows termina de se preparar e o Light Studio instala os
-# programas automáticos. Troca a mensagem a cada 20 s e fecha sozinha quando:
+# Fica por cima de tudo enquanto o Windows termina de se preparar (WebView2) e o Light Studio abre
+# (e, no modo "meu PC", instala os programas automáticos). Troca a mensagem a cada 20 s e fecha sozinha quando:
 #   C:\LightWindows\auto_instalado.flag  (o Light Studio terminou a instalação automática)
 #   C:\LightWindows\aguarde.fim          (o Light Studio abriu e não tinha nada automático)
 #   ou depois de 25 minutos (nunca fica presa). Esc fecha na hora.
@@ -17,15 +17,13 @@ $trocaSeg = 20
 $msgs = @(
     @('Preparando o seu Light Windows', 'Esta etapa demora alguns minutos. Pode deixar o computador ligado e aguardar.'),
     @('Ajustando o Windows', 'Deixando só o essencial pra ele ficar leve e rápido.'),
-    @('Instalando os seus programas', 'Os programas escolhidos estão sendo baixados e instalados sozinhos.'),
+    @('Instalando o Light Studio', 'É por ele que você escolhe navegador, programas e ajustes do seu Windows.'),
     @('Quase lá', 'Isso só acontece na primeira vez. Nas próximas, o Windows abre direto.'),
     @('Não desligue o computador', 'Com internet lenta esta etapa pode levar um pouco mais.')
 )
 
-$fundoImg = $null
-foreach ($c in @('C:\Windows\Web\Wallpaper\LightWindows\light_windows.jpg', "$LW\wallpaper.jpg")) {
-    if (Test-Path $c) { try { $fundoImg = [System.Drawing.Image]::FromFile($c); break } catch {} }
-}
+# v2.0.3: fundo escuro e liso. Com o papel de parede atrás, o logo "Light Windows" dele ficava embolado
+# com o título (o WinForms não desenha a camada escura semitransparente por cima da imagem).
 
 $corFundo = [System.Drawing.Color]::FromArgb(7, 10, 20)
 $corTexto = [System.Drawing.Color]::FromArgb(240, 244, 255)
@@ -46,14 +44,9 @@ foreach ($tela in [System.Windows.Forms.Screen]::AllScreens) {
     $f.KeyPreview = $true
     $f.Add_Shown({ $this.Activate() })
     $f.Add_KeyDown({ if ($_.KeyCode -eq 'Escape') { foreach ($x in $script:forms) { $x.Close() } } })
-    if ($fundoImg) {
-        $f.BackgroundImage = $fundoImg
-        $f.BackgroundImageLayout = 'Zoom'
-    }
-    # camada escura por cima da imagem pra o texto ficar legível
     $vel = New-Object System.Windows.Forms.Panel
     $vel.Dock = 'Fill'
-    $vel.BackColor = [System.Drawing.Color]::FromArgb(215, 7, 10, 20)
+    $vel.BackColor = $corFundo
     $f.Controls.Add($vel)
     if ($tela.Primary -or -not $principal) {
         $w = $tela.Bounds.Width

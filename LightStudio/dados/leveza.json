@@ -561,7 +561,9 @@
      "perfis": [
       "light"
      ],
-     "risco": 1
+     "risco": 1,
+     "naoIso": true,
+     "nota": "É a tela do Windows Defender. Como o Defender fica na ISO, a tela dele também fica."
     },
     {
      "id": "sys:Microsoft.Windows.Apprep.ChxApp_cw5n1h2txyewy",
@@ -3312,14 +3314,6 @@
       ],
       [
        "SOFT",
-       "Policies\\Microsoft\\Windows\\WindowsUpdate",
-       "ExcludeWUDriversInQualityUpdate",
-       1,
-       "DWORD",
-       null
-      ],
-      [
-       "SOFT",
        "Policies\\Microsoft\\Windows\\DeliveryOptimization",
        "DODownloadMode",
        0,
@@ -3369,15 +3363,16 @@
       "Microsoft\\Windows\\UpdateOrchestrator\\Report policies",
       "Microsoft\\Windows\\UpdateOrchestrator\\USO_UxBroker",
       "Microsoft\\Windows\\WaaSMedic\\PerformRemediation"
-     ]
+     ],
+     "naoIso": true,
+     "nota": "Com o Windows Update desligado de vez, o Windows não acha nem o driver da placa de vídeo. Na ISO ele fica parado (só quando você mandar); desligue de vez depois, pelo painel, já com os drivers instalados."
     },
     {
      "id": "x:drivers_update",
      "nome": "Windows Update sem trocar drivers",
      "desc": "Não troca o driver de vídeo que você instalou",
      "perfis": [
-      "rec",
-      "light"
+      "rec"
      ],
      "risco": 0,
      "reg": [
@@ -3917,15 +3912,15 @@
       "Microsoft\\Windows\\Windows Defender\\Windows Defender Cleanup",
       "Microsoft\\Windows\\Windows Defender\\Windows Defender Scheduled Scan",
       "Microsoft\\Windows\\Windows Defender\\Windows Defender Verification"
-     ]
+     ],
+     "naoIso": true,
+     "nota": "O Windows vem com o antivírus ligado (protege quem acabou de instalar). Quem quiser desliga depois, pelo painel."
     },
     {
      "id": "x:defender_arquivos",
      "nome": "Apagar os arquivos do Defender",
      "desc": "Some até a pasta do antivírus. Só a ISO; não tem volta",
-     "perfis": [
-      "light"
-     ],
+     "perfis": [],
      "risco": 2,
      "especial": "defender_arquivos",
      "soIso": true

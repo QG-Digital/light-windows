@@ -261,11 +261,56 @@ def aplicar(i: dict, desfazer: bool = False) -> tuple[bool, str]:
     return not [m for m in msgs if m.startswith("serviço")], ("Desfeito" if desfazer else "Aplicado") + (" - " + "; ".join(msgs) if msgs else "")
 
 
+# ------------------------------------------------------------------ conta (1º uso da ISO pronta)
+_NOME_PROIBIDO = re.compile(r'[\\/\[\]:;|=,+*?<>@"]')
+
+
+def conta_validar(nome: str) -> str:
+    """Devolve o motivo se o nome não serve pro Windows; '' se está ok."""
+    nome = (nome or "").strip()
+    if not nome:
+        return "Escreva um nome."
+    if len(nome) > 20:
+        return "O nome pode ter no máximo 20 letras."
+    if _NOME_PROIBIDO.search(nome):
+        return 'O nome não pode ter estes sinais: \\ / [ ] : ; | = , + * ? < > @ "'
+    if nome.endswith(".") or nome.strip(". ") == "":
+        return "O nome não pode terminar com ponto."
+    return ""
+
+
+def conta_definir(nome: str, senha: str = "") -> tuple[bool, str]:
+    """Renomeia a conta em uso (a 'Light' da ISO pronta) e, se vier senha, grava a senha.
+    Nome e senha vão por variável de ambiente, nunca colados no comando."""
+    nome = (nome or "").strip()
+    erro = conta_validar(nome)
+    if erro:
+        return False, erro
+    if not WINDOWS:
+        return True, "simulado"
+    atual = os.environ.get("USERNAME", "")
+    script = r"""$ErrorActionPreference = 'Stop'
+$a = $env:LS_ATUAL; $n = $env:LS_NOME; $s = $env:LS_SENHA
+if ($s) { $x = [ADSI]"WinNT://./$a,user"; $x.SetPassword($s); $x.SetInfo() }
+if ($n -ne $a) { Rename-LocalUser -Name $a -NewName $n }
+Set-LocalUser -Name $n -FullName $n
+"""
+    env = dict(os.environ, LS_ATUAL=atual, LS_NOME=nome, LS_SENHA=senha or "")
+    r = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", script],
+                       capture_output=True, text=True, errors="replace", creationflags=NOWIN, timeout=120, env=env)
+    if r.returncode != 0:
+        msg = r.stderr.strip().splitlines()
+        return False, (msg[0][:200] if msg else "Não consegui mudar a conta.")
+    return True, "Pronto"
+
+
 # ------------------------------------------------------------------ discos
 def discos_detalhe() -> list[dict]:
     if not WINDOWS:
         return [{"numero": 0, "nome": "KINGSTON SA400", "gb": 120, "offline": False, "somenteLeitura": False, "estilo": "GPT",
-                 "particoes": [{"numero": 2, "letra": "C", "gb": 119, "rotulo": ""}]},
+                 "doWindows": True, "vazio": False, "particoes": [{"numero": 2, "letra": "C", "gb": 119, "rotulo": ""}]},
+                {"numero": 2, "nome": "ST1000DM010", "gb": 1000, "offline": False, "somenteLeitura": False, "estilo": "RAW",
+                 "doWindows": False, "vazio": True, "particoes": []},
                 {"numero": 1, "nome": "WDC WD10EZEX", "gb": 1000, "offline": True, "somenteLeitura": False, "estilo": "GPT",
                  "particoes": [{"numero": 1, "letra": "", "gb": 999, "rotulo": "HD"}]}]
     d = ps_json(r"""
@@ -273,6 +318,8 @@ Get-Disk | ForEach-Object {
   $n = $_.Number
   [pscustomobject]@{ numero = $n; nome = $_.FriendlyName; gb = [math]::Round($_.Size/1e9); offline = [bool]$_.IsOffline
     somenteLeitura = [bool]$_.IsReadOnly; estilo = [string]$_.PartitionStyle; motivo = [string]$_.OfflineReason
+    doWindows = [bool]($_.IsSystem -or $_.IsBoot)
+    vazio = (-not ($_.IsSystem -or $_.IsBoot)) -and (@(Get-Partition -DiskNumber $n -ErrorAction SilentlyContinue | Where-Object { $_.Type -ne 'Reserved' }).Count -eq 0)
     particoes = @(Get-Partition -DiskNumber $n -ErrorAction SilentlyContinue | Where-Object { $_.Type -notin 'Reserved','System','Recovery' } | ForEach-Object {
       $v = $_ | Get-Volume -ErrorAction SilentlyContinue
       [pscustomobject]@{ numero = $_.PartitionNumber; letra = [string]$_.DriveLetter; gb = [math]::Round($_.Size/1e9); rotulo = [string]$v.FileSystemLabel; fs = [string]$v.FileSystem } }) }
@@ -296,6 +343,46 @@ Get-Partition -DiskNumber {int(numero)} | Where-Object {{ -not $_.DriveLetter -a
   ForEach-Object {{ Add-PartitionAccessPath -DiskNumber {int(numero)} -PartitionNumber $_.PartitionNumber -AssignDriveLetter }}
 'ok'""", 120)
     return r.returncode == 0, "Disco ativado" if r.returncode == 0 else r.stderr.strip()[:300]
+
+
+def letras_livres() -> list[str]:
+    """Letras de unidade sem uso, a partir do D:."""
+    if not WINDOWS:
+        return ["D", "E", "F"]
+    import ctypes
+    usadas = ctypes.windll.kernel32.GetLogicalDrives()
+    return [chr(65 + i) for i in range(3, 26) if not usadas & (1 << i)]
+
+
+def preparar_disco(numero: int, letra: str, rotulo: str = "Dados") -> tuple[bool, str]:
+    """Disco "não alocado" (sem partição nenhuma): cria uma partição do tamanho todo, formata em NTFS e dá a
+    letra. Recusa o disco do Windows e qualquer disco que já tenha partição (aí pode ter arquivo)."""
+    letra = (letra or "").strip(": ").upper()[:1]
+    if not re.fullmatch(r"[D-Z]", letra or ""):
+        return False, "Escolha uma letra de D a Z."
+    if letra not in letras_livres():
+        return False, f"A letra {letra}: já está em uso."
+    rotulo = re.sub(r"[^\w \-]", "", rotulo or "Dados", flags=re.UNICODE).strip()[:32] or "Dados"
+    if not WINDOWS:
+        return True, "simulado"
+    n = int(numero)
+    r = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", f"""
+$ErrorActionPreference = 'Stop'
+$d = Get-Disk -Number {n}
+if ($d.IsSystem -or $d.IsBoot) {{ throw 'Esse é o disco do Windows: não mexo nele.' }}
+$dados = @(Get-Partition -DiskNumber {n} -ErrorAction SilentlyContinue | Where-Object {{ $_.Type -ne 'Reserved' }})
+if ($dados.Count) {{ throw 'Esse disco já tem partição (pode ter arquivos): não mexo nele.' }}
+if ($d.IsOffline) {{ Set-Disk -Number {n} -IsOffline $false }}
+if ($d.IsReadOnly) {{ Set-Disk -Number {n} -IsReadOnly $false }}
+if ([string]$d.PartitionStyle -eq 'RAW') {{ Initialize-Disk -Number {n} -PartitionStyle GPT }}
+$p = New-Partition -DiskNumber {n} -UseMaximumSize -DriveLetter $env:LS_LETRA
+Format-Volume -Partition $p -FileSystem NTFS -NewFileSystemLabel $env:LS_ROTULO -Confirm:$false | Out-Null
+'ok'"""], capture_output=True, text=True, errors="replace", creationflags=NOWIN, timeout=900,
+                       env=dict(os.environ, LS_LETRA=letra, LS_ROTULO=rotulo))
+    if r.returncode != 0:
+        linhas = [l for l in r.stderr.strip().splitlines() if l.strip()]
+        return False, (linhas[0][:300] if linhas else "Não consegui preparar o disco.")
+    return True, f"Disco pronto como {letra}: ({rotulo})"
 
 
 # ------------------------------------------------------------------ programas instalados / desinstalar

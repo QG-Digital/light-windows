@@ -24,11 +24,11 @@ import time
 import traceback
 import uuid
 
-from . import backup, doacao, hardware, instalador, painel, rede, sistema, unattend
+from . import backup, doacao, github, hardware, instalador, painel, rede, sistema, unattend
 
 rede.ativar()   # certificados que funcionam em Windows recém-instalado (vale pra todo download)
 
-VERSAO = "2.0.2"
+VERSAO = "2.0.3"
 AUTOR = "Felipe Indejejczak"
 EMPRESA = "QG.Digital"
 
@@ -45,6 +45,7 @@ VISUAL = os.path.join(BASE, "visual")
 ENGINE = os.path.join(BASE, "engine", "build_iso.ps1")
 LIGHT_DIR = r"C:\LightWindows"
 MANIFESTO_ISO = os.path.join(LIGHT_DIR, "manifesto.json")
+CONTA_PENDENTE = os.path.join(LIGHT_DIR, "conta_pendente.flag")   # ISO pronta: falta escolher nome e senha
 
 
 def _ler(nome):
@@ -161,6 +162,8 @@ class Api:
             "basePadrao": base_padrao, "locaisPadrao": locais, "manifesto": manifesto, "isoInfo": iso_info,
             "restaurado": os.path.exists(os.path.join(LIGHT_DIR, "restaurado.flag")),
             "autoFeito": os.path.exists(os.path.join(LIGHT_DIR, "auto_instalado.flag")),
+            "contaPendente": self._app == "painel" and os.path.exists(CONTA_PENDENTE),
+            "usuarioAtual": os.environ.get("USERNAME", ""),
             "empacotado": bool(getattr(sys, "frozen", False)),
             "ferramentas": {k: v[0] for k, v in painel.FERRAMENTAS.items()},
         }
@@ -567,10 +570,97 @@ class Api:
             self._ev("desinstalaveis", lista=painel.instalados_com_desinstalador())
         return self._thread(tarefa)
 
+    # ------------------------------------------------------------ PAINEL: conta do GitHub (opcional)
+    def github_estado(self, base: str = ""):
+        github.em_thread(lambda: self._ev("github", fase="estado", **github.estado([base] if base else [])))
+        return True
+
+    def github_conectar(self, base: str = "", locais: list | None = None):
+        """Instala o que faltar (Git na pasta base, GitHub CLI) e começa o login por código."""
+        if getattr(self, "_gh_login", None) and self._gh_login.proc and self._gh_login.proc.poll() is None:
+            return {"ok": False, "erro": "O login já está aberto."}
+
+        def tarefa():
+            ev = lambda **d: self._ev("github", **d)
+            bases = [base] if base else []
+            mapa = {c["id"]: c for c in self._catalogo["itens"]}
+            downloads = os.path.join(os.environ.get("TEMP", "."), "LightStudio_downloads")
+            os.makedirs(downloads, exist_ok=True)
+            for nome, iid in (("git", "git"), ("gh", "ghcli")):
+                if github.achar(nome, bases) or iid not in mapa:
+                    continue
+                item = mapa[iid]
+                pasta = os.path.join(base, item.get("pasta") or item["nome"]) if base and item.get("escolhePasta") else None
+                ev(fase="instalando", texto=f"Instalando o {item['nome']}...")
+                try:
+                    instalador.instalar(item, pasta, downloads, True,
+                                        lambda st, fr, n=item["nome"]: ev(fase="instalando", texto=f"{n}: {st}"), locais or [])
+                except Exception as e:
+                    ev(fase="erro", msg=f"Não consegui instalar o {item['nome']}: {e}")
+                    return
+            gh = github.achar("gh", bases)
+            if not gh:
+                ev(fase="erro", msg="O GitHub CLI não ficou instalado. Tente de novo.")
+                return
+            est = github.estado(bases)
+            if est["logado"]:
+                ev(fase="ok", usuario=est["usuario"], texto=github.configurar_git(gh, github.achar("git", bases)))
+                return
+            ev(fase="instalando", texto="Pedindo o código ao GitHub...")
+            self._gh_login = github.Login(gh, ev)
+            ok, msg = self._gh_login.rodar()
+            if not ok:
+                ev(fase="erro", msg=msg)
+                return
+            est = github.estado(bases)
+            ev(fase="ok", usuario=est["usuario"], texto=github.configurar_git(gh, github.achar("git", bases)))
+        github.em_thread(tarefa)
+        return {"ok": True}
+
+    def github_abrir(self):
+        """A pessoa copiou o código: abre o site do GitHub e começa a esperar a autorização."""
+        if getattr(self, "_gh_login", None):
+            self._gh_login.abrir()
+        return True
+
+    def github_cancelar(self):
+        if getattr(self, "_gh_login", None):
+            self._gh_login.cancelar()
+        return True
+
+    def github_sair(self, base: str = ""):
+        gh = github.achar("gh", [base] if base else [])
+        ok, msg = github.sair(gh) if gh else (False, "GitHub CLI não instalado")
+        self.github_estado(base)
+        return {"ok": ok, "msg": msg}
+
+    # ------------------------------------------------------------ PAINEL: conta do 1º uso (ISO pronta)
+    def conta_definir(self, nome: str, senha: str = ""):
+        ok, msg = painel.conta_definir(nome, senha)
+        if ok:
+            self.conta_manter()
+        return {"ok": ok, "msg": msg}
+
+    def conta_manter(self):
+        """A pessoa quis ficar com a conta como está: não pergunta mais."""
+        try:
+            os.remove(CONTA_PENDENTE)
+        except OSError:
+            pass
+        return True
+
     # ------------------------------------------------------------ PAINEL: discos, PATH, ferramentas
     def discos_detalhe(self):
         threading.Thread(target=lambda: self._ev("discos", lista=painel.discos_detalhe()), daemon=True).start()
         return True
+
+    def letras_livres(self):
+        return painel.letras_livres()
+
+    def preparar_disco(self, numero: int, letra: str, rotulo: str = "Dados"):
+        ok, msg = painel.preparar_disco(int(numero), letra, rotulo)
+        self._ev("discos", lista=painel.discos_detalhe())
+        return {"ok": ok, "msg": msg}
 
     def ativar_disco(self, numero: int):
         ok, msg = painel.ativar_disco(int(numero))

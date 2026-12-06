@@ -397,7 +397,8 @@ sist = [
     it("x:update_manual", "Atualizações só quando você mandar", "Windows Update não baixa nem reinicia sozinho", RG, 1, reg=[
         reg("SOFT", PW + r"\WindowsUpdate\AU", "NoAutoUpdate", 1),
         reg("SOFT", PW + r"\WindowsUpdate\AU", "NoAutoRebootWithLoggedOnUsers", 1),
-        reg("SOFT", PW + r"\WindowsUpdate", "ExcludeWUDriversInQualityUpdate", 1),
+        # (v2.0.3) sem ExcludeWUDriversInQualityUpdate aqui: o Windows precisa achar o driver da placa de vídeo.
+        # Quem quiser travar os drivers marca o "Windows Update sem trocar drivers".
         reg("SOFT", PW + r"\DeliveryOptimization", "DODownloadMode", 0),
         reg("SOFT", r"Microsoft\Windows\CurrentVersion\DeliveryOptimization\Config", "DODownloadMode", 0)]),
     it("x:update_fora", "Sem Windows Update", "Desliga o serviço de atualização de vez", SG, 2,
@@ -405,7 +406,8 @@ sist = [
        tarefas=[T + r"\WindowsUpdate\Scheduled Start", T + r"\UpdateOrchestrator\Schedule Scan",
                 T + r"\UpdateOrchestrator\Schedule Scan Static Task", T + r"\UpdateOrchestrator\Report policies",
                 T + r"\UpdateOrchestrator\USO_UxBroker", T + r"\WaaSMedic\PerformRemediation"]),
-    it("x:drivers_update", "Windows Update sem trocar drivers", "Não troca o driver de vídeo que você instalou", RG, reg=[
+    # (v2.0.3) fora do perfil Light: num Windows zerado ele deixava a placa de vídeo no "Adaptador de Vídeo Básico"
+    it("x:drivers_update", "Windows Update sem trocar drivers", "Não troca o driver de vídeo que você instalou", [R], reg=[
         reg("SOFT", PW + r"\WindowsUpdate", "ExcludeWUDriversInQualityUpdate", 1),
         reg("SOFT", r"Microsoft\Windows\CurrentVersion\DriverSearching", "SearchOrderConfig", 0, rev=1)]),
     it("x:uac_quieto", "UAC sem escurecer a tela", "Ainda pergunta, mas sem a tela preta", SG, 1, reg=[
@@ -467,7 +469,8 @@ seg = [
        svc=[["WinDefend", 2], ["WdNisSvc", 3], ["WdNisDrv", 3], ["WdFilter", 0], ["WdBoot", 0], ["Sense", 3], ["SecurityHealthService", 3], ["wscsvc", 2]],
        tarefas=[T + r"\Windows Defender\Windows Defender Cache Maintenance", T + r"\Windows Defender\Windows Defender Cleanup",
                 T + r"\Windows Defender\Windows Defender Scheduled Scan", T + r"\Windows Defender\Windows Defender Verification"]),
-    it("x:defender_arquivos", "Apagar os arquivos do Defender", "Some até a pasta do antivírus. Só a ISO; não tem volta", SG, 2,
+    # fora de todos os perfis (v2.0.3): o Defender fica na ISO pronta e apagar a pasta não tem volta
+    it("x:defender_arquivos", "Apagar os arquivos do Defender", "Some até a pasta do antivírus. Só a ISO; não tem volta", [], 2,
        especial="defender_arquivos", soIso=True),
     it("x:firewall_avisos", "Sem avisos da Central de Segurança", "Nada de 'ative o antivírus' na bandeja", SG, 1, reg=[
         reg("SOFT", r"Policies\Microsoft\Windows Defender Security Center\Notifications", "DisableEnhancedNotifications", 1),
@@ -537,6 +540,9 @@ NAO_ISO = {
     "sys:Microsoft.Windows.OOBENetworkCaptivePortal_cw5n1h2txyewy": "Usado pela tela de boas-vindas do Windows. Na ISO ele fica.",
     "x:tf_cloud": "Desliga a tarefa do CloudExperienceHost, que desenha o primeiro uso. Na ISO ela fica; o painel aplica depois.",
     "x:primeira_animacao": "A animação 'Olá' do primeiro login faz parte do fluxo que trava em 'Um momento…'. Na ISO ela fica; o painel aplica depois.",
+    "x:update_fora": "Com o Windows Update desligado de vez, o Windows não acha nem o driver da placa de vídeo. Na ISO ele fica parado (só quando você mandar); desligue de vez depois, pelo painel, já com os drivers instalados.",
+    "x:defender": "O Windows vem com o antivírus ligado (protege quem acabou de instalar). Quem quiser desliga depois, pelo painel.",
+    "sys:Microsoft.Windows.SecHealthUI_cw5n1h2txyewy": "É a tela do Windows Defender. Como o Defender fica na ISO, a tela dele também fica.",
 }
 for _g in grupos:
     for _i in _g["itens"]:

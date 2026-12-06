@@ -8,7 +8,7 @@ const brl = v => 'R$ ' + Number(v).toFixed(2).replace('.', ',');
 
 let D = null;                       // dados do iniciar()
 const S = {                         // estado da interface
-  pagina: 'inicio', hw: null, nota: null,
+  pagina: 'inicio', hw: null, nota: null, gh: null,
   lev: new Set(), perfil: 'rec', busca: '', filtroRisco: -1, aberto: new Set(),
   progs: new Set(), cat: 'Todos', buscaApp: '', instalados: {}, instStatus: {}, base: '', locais: [], locaisInfo: null, levar: true,
   ajEstado: {}, ajSel: new Set(), ajStatus: {},
@@ -46,6 +46,7 @@ function aoEntrar(p) {
   if (p === 'backup' && !S.backup.length) api().escanear_backup();
   if (p === 'ajustes') api().estado_ajustes();
   if (p === 'instalar' && !Object.keys(S.instalados).length) api().detectar_instalados();
+  if (p === 'instalar' && !S.gh) api().github_estado(S.base);
   if (p === 'programas' || p === 'instalar') verLocais();
   if (p === 'discos') api().discos_detalhe();
   if (p === 'path') api().path_info([S.base]);
@@ -291,9 +292,9 @@ function pgConstruir() {
       <div class="campo"><label>Edição</label><select class="input" onchange="S.edicao=this.value;salvar()">${['Windows 10 Pro', 'Windows 10 Home', 'Windows 10 Education', 'Windows 10 Pro for Workstations'].map(e => `<option ${S.edicao === e ? 'selected' : ''}>${e}</option>`).join('')}</select></div>
       <div class="campo"><label>Salvar a ISO nova em</label><div class="linha"><input class="input" style="flex:1" value="${esc(S.saida)}" onchange="S.saida=this.value;salvar()"><button class="btn" onclick="escolherSaida()">Mudar</button></div></div>
       <div class="campo"><label>Usuário do Windows</label><div class="linha"><input type="checkbox" class="toggle" ${usuarioAuto ? 'checked' : ''} onchange="this.checked?S.lev.add('x:usuario_auto'):S.lev.delete('x:usuario_auto');salvar();render()">
-        ${usuarioAuto ? `<input class="input" style="flex:1" value="${esc(S.usuario)}" maxlength="20" onchange="S.usuario=this.value;salvar()" placeholder="Nome"><span class="mut">a tela de login já mostra o usuário e pede pra criar a senha</span>` : '<span class="mut">o Windows pergunta nome e senha na instalação</span>'}</div></div>
+        ${usuarioAuto ? `<input class="input" style="flex:1" value="${esc(S.usuario)}" maxlength="20" onchange="S.usuario=this.value;salvar()" placeholder="Nome"><span class="mut">o Windows entra direto, sem senha; o nome e a senha a pessoa escolhe na 1ª tela do Light Studio</span>` : '<span class="mut">o Windows pergunta nome e senha na instalação</span>'}</div></div>
     </div>
-    <div class="mut" style="margin-top:14px;font-size:12.5px">Resumo: <b style="color:var(--tinta)">${S.lev.size}</b> itens de leveza (${esc(D.leveza.perfis[S.perfil]?.nome || 'personalizado')}) · <b style="color:var(--tinta)">${S.progs.size}</b> programas pré-marcados${S.modo === 'compilador' ? ` · backup de <b style="color:var(--tinta)">${S.bkSel.size}</b> itens em ${esc(S.bkHd)}` : ''} · substitutos que instalam sozinhos no 1º login: <b style="color:var(--tinta)">${[...S.alt].map(a => D.catalogo.itens.find(x => x.id === a)?.nome).filter(Boolean).join(', ') || 'nenhum'}</b> · o disco de instalação continua sendo escolhido na mão.</div></div>
+    <div class="mut" style="margin-top:14px;font-size:12.5px">Resumo: <b style="color:var(--tinta)">${S.lev.size}</b> itens de leveza (${esc(D.leveza.perfis[S.perfil]?.nome || 'personalizado')}) · <b style="color:var(--tinta)">${S.progs.size}</b> programas pré-marcados${S.modo === 'compilador' ? ` · backup de <b style="color:var(--tinta)">${S.bkSel.size}</b> itens em ${esc(S.bkHd)}` : ''} · substitutos que instalam sozinhos no 1º login: <b style="color:var(--tinta)">${S.modo === 'pronta' ? 'nenhum (ISO pronta: escolhe tudo no Light Studio)' : [...S.alt].map(a => D.catalogo.itens.find(x => x.id === a)?.nome).filter(Boolean).join(', ') || 'nenhum'}</b> · o disco de instalação continua sendo escolhido na mão.</div></div>
     ${b ? `<div class="card"><div class="linha"><h2>${b.fim ? (b.ok ? 'ISO pronta!' : 'Parou') : 'Construindo...'}</h2><span class="espaco"></span>${!b.fim ? `<span class="mut">${esc(b.texto || '')}</span>` : ''}</div>
       <div class="etapas">${(b.etapas || []).map((e, n) => `<div class="etapa ${n < b.etapa || (b.fim && b.ok) ? 'ok' : n === b.etapa ? 'on' : ''}">${n + 1}. ${e}</div>`).join('')}</div>
       <div class="barra-grande"><i style="width:${Math.round((b.fim && b.ok ? 1 : (b.etapa + (b.frac || 0)) / (b.etapas || [1]).length) * 100)}%"></i></div>
@@ -309,11 +310,11 @@ async function escolherSaida() { const p = await api().salvar_como(S.modo === 'p
 function construir() {
   if (!S.iso) return toast('Escolha a ISO original do Windows 10.');
   if (!S.saida) return toast('Escolha onde salvar a ISO nova.');
-  const falta = faltaObrigatorio();
+  const falta = S.modo === 'pronta' ? [] : faltaObrigatorio();   // a ISO pronta não instala nada: a pessoa escolhe no painel
   if (falta.length) { ir('leveza'); return toast('Você tirou <b>' + esc(falta[0].nome) + '</b>: escolha pelo menos um ' + esc(falta[0].obrigatorio) + ' pra vir no lugar.', 8000); }
   const cfg = {
     modo: S.modo, iso: S.iso, edicao: S.edicao, saida: S.saida, perfil: S.perfil, leveza: [...S.lev], pastaBase: S.base,
-    alternativas: [...S.alt].filter(a => itensLeveza().some(i => S.lev.has(i.id) && (i.alternativas || []).includes(a))), locais: S.locais, levarInstaladores: S.levar,
+    alternativas: S.modo === 'pronta' ? [] : [...S.alt].filter(a => itensLeveza().some(i => S.lev.has(i.id) && (i.alternativas || []).includes(a))), locais: S.locais, levarInstaladores: S.levar,
     usuario: { nome: S.usuario }, bibliotecas: S.libs || { python: [], node: [] },
     programas: [...S.progs].map(id => { const i = D.catalogo.itens.find(x => x.id === id); return { id, on: true, pasta: i?.escolhePasta && S.base ? S.base + '\\' + (i.pasta || i.nome) : null }; }),
     backup: { itens: [...S.bkSel], hd: S.bkHd, extras: S.bkExtras, senha: S.bkSenha },
@@ -336,6 +337,69 @@ function pgInicioPainel() {
     </div>`;
 }
 
+/* ================================================================ PAINEL: conta do GitHub (opcional) */
+function blocoGithub() {
+  const g = S.gh || {};
+  const ocupado = ['instalando', 'codigo'].includes(g.fase);
+  const txt = g.logado ? `Conectado como <b style="color:var(--tinta)">${esc(g.usuario)}</b>. O Git já usa essa conta.`
+    : g.gh ? 'GitHub CLI instalado. Falta conectar a sua conta.'
+    : 'Instala o Git e o GitHub CLI e conecta a sua conta com um código, sem digitar senha aqui. É opcional.';
+  return `<div class="card" style="margin-top:14px"><div class="linha">
+      <div class="ic" style="background:${corIc('GitHub')};width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-weight:700;color:#111">Gh</div>
+      <div style="flex:1;min-width:0"><b>Conta do GitHub</b> <span class="tag nao">opcional</span>
+        <div class="mut" style="font-size:12.5px;margin-top:2px">${g.fase === 'instalando' ? esc(g.texto || 'Instalando...') : txt}</div></div>
+      ${g.logado ? `<button class="btn" onclick="sairGithub()">Desconectar</button>`
+        : `<button class="btn pri" onclick="conectarGithub()" ${ocupado ? 'disabled' : ''}>${g.gh ? 'Conectar conta' : 'Instalar e conectar'}</button>`}
+    </div></div>`;
+}
+function conectarGithub() {
+  S.gh = { ...S.gh, fase: 'instalando', texto: 'Começando...' };
+  api().github_conectar(S.base, S.locais).then(r => { if (!r.ok) { toast(esc(r.erro)); S.gh.fase = ''; } render(); });
+  render();
+}
+function janelaGithub(codigo, url) {
+  modal(`<h2>Conectar a conta do GitHub</h2>
+    <p class="mut" style="margin:6px 0 14px">1. Copie o código abaixo.<br>2. Clique em <b>Abrir o GitHub</b>, entre na sua conta, cole o código e clique em <b>Authorize</b>.<br>Sem navegador neste PC? Abra <b>${esc(url.replace('https://', ''))}</b> no celular e digite o código lá.</p>
+    <div class="copia" style="font-size:34px;letter-spacing:6px;text-align:center;padding:16px;font-weight:700">${esc(codigo)}</div>
+    <div class="linha" style="margin-top:14px"><button class="btn" onclick="navigator.clipboard.writeText('${esc(codigo)}');toast('Código copiado')">Copiar código</button>
+      <span class="espaco"></span><a onclick="api().github_cancelar();fecharModal()">Cancelar</a>
+      <button class="btn pri" id="ghAbrir" onclick="api().github_abrir();this.disabled=true;$('ghEspera').textContent='Esperando você autorizar no GitHub...'">Abrir o GitHub</button></div>
+    <p class="mut" id="ghEspera" style="margin-top:10px;font-size:12.5px"></p>`);
+}
+async function sairGithub() { const r = await api().github_sair(S.base); toast(r.ok ? 'Conta do GitHub desconectada.' : esc(r.msg)); }
+function tratarGithub(e) {
+  if (e.fase === 'estado') S.gh = { ...e, fase: '' };
+  else if (e.fase === 'instalando') S.gh = { ...S.gh, fase: 'instalando', texto: e.texto };
+  else if (e.fase === 'codigo') { S.gh = { ...S.gh, fase: 'codigo' }; janelaGithub(e.codigo, e.url); }
+  else if (e.fase === 'ok') { S.gh = { gh: true, logado: true, usuario: e.usuario, fase: '' }; fecharModal(); toast(`GitHub conectado: <b>${esc(e.usuario)}</b>. ${esc(e.texto || '')}`, 9000); }
+  else if (e.fase === 'erro') { S.gh = { ...S.gh, fase: '' }; fecharModal(); toast('GitHub: ' + esc(e.msg), 10000); }
+  if (S.pagina === 'instalar') render();
+}
+
+/* ================================================================ PAINEL: conta do 1º uso (ISO pronta) */
+function abrirConta() {
+  modal(`<h2>Bem-vindo ao seu Light Windows</h2>
+    <p class="mut" style="margin:6px 0 14px">Como você quer se chamar neste PC? A senha é opcional: sem senha, o Windows entra direto.</p>
+    <div class="campo"><label>Seu nome</label><input class="input" id="contaNome" maxlength="20" value="${esc(D.usuarioAtual || 'Light')}"></div>
+    <div class="campo" style="margin-top:10px"><label>Senha (opcional)</label><input class="input" id="contaSenha" type="password" autocomplete="new-password"></div>
+    <div class="campo" style="margin-top:10px"><label>Repita a senha</label><input class="input" id="contaSenha2" type="password" autocomplete="new-password"></div>
+    <p class="mut" id="contaErro" style="margin-top:10px;color:#ff8a8a"></p>
+    <div class="linha" style="margin-top:14px"><a onclick="manterConta()">Deixar como está</a><span class="espaco"></span>
+      <button class="btn pri" id="contaOk" onclick="salvarConta()">Salvar</button></div>`);
+  setTimeout(() => $('contaNome')?.select(), 50);
+}
+async function salvarConta() {
+  const nome = $('contaNome').value.trim(), s1 = $('contaSenha').value, s2 = $('contaSenha2').value;
+  if (!nome) { $('contaErro').textContent = 'Escreva um nome.'; return; }
+  if (s1 !== s2) { $('contaErro').textContent = 'As duas senhas não estão iguais.'; return; }
+  $('contaOk').disabled = true; $('contaErro').textContent = '';
+  const r = await api().conta_definir(nome, s1);
+  if (!r.ok) { $('contaOk').disabled = false; $('contaErro').textContent = r.msg; return; }
+  D.contaPendente = false; D.usuarioAtual = nome; fecharModal();
+  toast(`Pronto, <b>${esc(nome)}</b>! ${s1 ? 'A senha vale a partir do próximo login.' : 'Sem senha: o PC entra direto.'}`, 8000);
+}
+function manterConta() { api().conta_manter(); D.contaPendente = false; fecharModal(); }
+
 /* ================================================================ PAINEL: programas (estilo Winhance) */
 function pgInstalar() {
   const rodando = Object.values(S.instStatus).some(s => !s.fim);
@@ -345,6 +409,7 @@ function pgInstalar() {
       <div class="campo"><label>Pasta base (instala tudo aqui; o C: fica só pro Windows)</label><div class="linha"><input class="input" style="flex:1" value="${esc(S.base)}" onchange="S.base=this.value;salvar()"><button class="btn" onclick="escolherBase()"><svg><use href="#i-folder"/></svg>Escolher</button></div></div>
       ${blocoLocais()}
     </div></div>
+    ${blocoGithub()}
     ${filtrosApps()}<div id="grade">${gradeApps()}</div>
     <div class="acao"><div class="resumo"><b>${S.progs.size}</b> marcados · em <b>${esc(S.base || 'pasta padrão')}</b></div><span class="espaco"></span>
       ${rodando ? '<button class="btn" onclick="api().cancelar()">Parar depois do atual</button>' : ''}
@@ -399,11 +464,28 @@ function restaurar() {
 /* ================================================================ PAINEL: discos */
 function pgDiscos() {
   const l = S.discos;
-  return `<div class="topo"><div><h1>Discos</h1><p class="lead">HD ou SSD que não aparece no Explorer geralmente está <b>offline</b> ou sem letra. Aqui dá pra ativar com um clique. Nada é formatado.</p></div><button class="btn" onclick="S.discos=null;render();api().discos_detalhe()">Atualizar</button></div>
+  return `<div class="topo"><div><h1>Discos</h1><p class="lead">HD ou SSD que não aparece no Explorer geralmente está <b>offline</b>, sem letra ou <b>não alocado</b> (sem partição). Aqui dá pra ativar com um clique. Só um disco vazio, sem partição nenhuma, é formatado, e só depois de você confirmar.</p></div><button class="btn" onclick="S.discos=null;render();api().discos_detalhe()">Atualizar</button></div>
     ${!l ? '<div class="vazio">Lendo os discos...</div>' : l.map(d => `<div class="card"><div class="linha"><svg style="width:26px;height:26px;color:var(--luz-forte)"><use href="#i-hdd"/></svg>
       <div><h2>Disco ${d.numero} · ${esc(d.nome)}</h2><div class="mut">${d.gb} GB · ${esc(d.estilo)}${d.somenteLeitura ? ' · somente leitura' : ''}</div></div><span class="espaco"></span>
-      ${d.offline ? `<span class="tag r2">offline</span><button class="btn pri" onclick="ativarDisco(${d.numero})">Ativar</button>` : (d.particoes.some(p => !p.letra && p.gb > 1) ? `<span class="tag parc">partição sem letra</span><button class="btn pri" onclick="ativarDisco(${d.numero})">Dar letra</button>` : '<span class="tag ok">ativo</span>')}</div>
+      ${d.vazio ? `<span class="tag r2">não alocado</span><button class="btn pri" onclick="prepararDisco(${d.numero})">Preparar disco</button>` : d.offline ? `<span class="tag r2">offline</span><button class="btn pri" onclick="ativarDisco(${d.numero})">Ativar</button>` : (d.particoes.some(p => !p.letra && p.gb > 1) ? `<span class="tag parc">partição sem letra</span><button class="btn pri" onclick="ativarDisco(${d.numero})">Dar letra</button>` : '<span class="tag ok">ativo</span>')}</div>
+      ${d.vazio ? '<div class="mut" style="margin-top:10px;font-size:12.5px">Disco sem partição: o Windows enxerga, mas não dá pra usar. "Preparar disco" cria uma partição do tamanho todo, formata e dá uma letra.</div>' : ''}
       <div class="chips" style="margin-top:12px">${d.particoes.map(p => `<span class="tag nao" style="font-size:12px;padding:5px 9px">${p.letra ? p.letra + ':' : 'sem letra'} ${esc(p.rotulo || '')} ${p.gb} GB ${esc(p.fs || '')}</span>`).join('')}</div></div>`).join('')}`;
+}
+async function prepararDisco(n) {
+  const d = S.discos.find(x => x.numero === n), livres = await api().letras_livres();
+  if (!livres.length) return toast('Não sobrou letra livre de D a Z.');
+  modal(`<h2>Preparar o disco ${n}</h2>
+    <p class="mut" style="margin:6px 0 14px"><b style="color:var(--tinta)">${esc(d.nome)}</b> · ${d.gb} GB · não alocado.<br>Vai criar uma partição do tamanho todo e formatar em NTFS. O disco não tem partição, então não tem arquivo pra perder.</p>
+    <div class="grid2"><div class="campo"><label>Letra</label><select class="input" id="dLetra">${livres.map(l => `<option>${l}</option>`).join('')}</select></div>
+      <div class="campo"><label>Nome do disco</label><input class="input" id="dRotulo" maxlength="32" value="Dados"></div></div>
+    <div class="linha" style="margin-top:16px"><span class="espaco"></span><a onclick="fecharModal()">Cancelar</a>
+      <button class="btn pri" id="dOk" onclick="confirmarDisco(${n})">Preparar e formatar</button></div>`);
+}
+async function confirmarDisco(n) {
+  const letra = $('dLetra').value, rotulo = $('dRotulo').value;
+  $('dOk').disabled = true; $('dOk').textContent = 'Preparando...';
+  const r = await api().preparar_disco(n, letra, rotulo);
+  fecharModal(); toast(r.ok ? '<b>' + esc(r.msg) + '</b>' : 'Não deu: ' + esc(r.msg), 9000);
 }
 async function ativarDisco(n) { toast('Ativando o disco ' + n + '...'); const r = await api().ativar_disco(n); toast(r.ok ? 'Pronto: ' + esc(r.msg) : 'Não deu: ' + esc(r.msg), 7000); }
 
@@ -476,6 +558,7 @@ function tratar(e) {
   else if (t === 'discos') { S.discos = e.lista; if (S.pagina === 'discos') render(); }
   else if (t === 'path') { S.path = e; if (S.pagina === 'path') render(); }
   else if (t === 'ferramenta') { S.ferr[e.id] = e; if (S.pagina === 'ferramentas') render(); if (e.fim) toast(esc(D.ferramentas[e.id]) + ': ' + esc(e.status)); }
+  else if (t === 'github') tratarGithub(e);
   else if (t === 'erro') toast('Erro: ' + esc(e.mensagem), 9000);
 }
 async function laco() {
@@ -518,6 +601,7 @@ async function comecar() {
   }
   api().hardware();
   navegacao(); render(); aoEntrar(S.pagina); laco();
+  if (D.app === 'painel' && D.contaPendente) setTimeout(abrirConta, 400);
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharModal(); });
 $('modal').addEventListener('click', e => { if (e.target.id === 'modal') fecharModal(); });
