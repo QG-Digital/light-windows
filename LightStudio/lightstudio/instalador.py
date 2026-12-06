@@ -5,6 +5,7 @@ import json
 import os
 import re
 import subprocess
+import threading
 import time
 import urllib.parse
 import urllib.request
@@ -17,6 +18,31 @@ UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) LightStudio/1.0"
 OK_CODES = {0, 3010, 1641}
 
 
+# "Pausar total": interrompe o download no meio e mata o instalador que estiver rodando (e os filhos dele)
+PARAR = threading.Event()
+
+
+class Parado(Exception):
+    pass
+
+
+def _matar(proc: subprocess.Popen):
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"], capture_output=True, creationflags=0x08000000)
+    else:
+        proc.kill()
+
+
+def _rodar(cmd, **kw) -> int:
+    """subprocess.run que para na hora quando PARAR é ligado."""
+    proc = subprocess.Popen(cmd, **kw)
+    while proc.poll() is None:
+        if PARAR.wait(0.5):
+            _matar(proc)
+            raise Parado()
+    return proc.returncode
+
+
 def _get(url: str, timeout=60):
     return rede.abrir(url, timeout)
 
@@ -27,6 +53,8 @@ def baixar(url: str, destino: str, progresso) -> str:
         lido, ultimo = 0, 0.0
         with open(destino, "wb") as f:
             while bloco := r.read(1 << 20):
+                if PARAR.is_set():
+                    raise Parado()
                 f.write(bloco)
                 lido += len(bloco)
                 if time.time() - ultimo > 0.4:
@@ -61,7 +89,7 @@ def _executar(arquivo: str, args: str, msi: bool, esperar: bool = True) -> int |
     if not esperar:
         subprocess.Popen(cmd, shell=False)
         return None
-    return subprocess.run(cmd, shell=False).returncode
+    return _rodar(cmd, shell=False)
 
 
 def modelo_ia(ram: int) -> str:
@@ -168,6 +196,27 @@ def reconhecer(itens: list[dict], pastas: list[str]) -> dict:
     return {"achados": achados, "soltos": soltos[:60]}
 
 
+_EXE_NAO = re.compile(r"(cli|console|uninst|unins\d*|setup|update|updater|crash|helper|elevate|notif)", re.I)
+
+
+def achar_exe_principal(pasta: str, nome: str) -> str | None:
+    """O .exe "de janela" do programa num zip portátil. Antes pegava o primeiro que tinha o nome
+    (ex.: wordcraft-cli.exe, que abre e fecha na hora). Ordem: nome exato (wordcraft.exe) > sem
+    cli/setup/uninstall/updater no nome > o mais raso e de nome mais curto."""
+    nome = (nome or "").lower()
+    achados = []
+    for raiz, _, arqs in os.walk(pasta):
+        prof = raiz[len(pasta):].count(os.sep)
+        for a in arqs:
+            al = a.lower()
+            if not al.endswith(".exe") or (nome and nome not in al):
+                continue
+            exato = al == nome + ".exe"
+            ruim = bool(_EXE_NAO.search(al[:-4].replace(nome, "", 1)))
+            achados.append((not exato, ruim, prof, len(al), os.path.join(raiz, a)))
+    return min(achados)[-1] if achados else None
+
+
 def _desktop_publico() -> str:
     return os.path.join(os.environ.get("PUBLIC", r"C:\Users\Public"), "Desktop")
 
@@ -229,7 +278,7 @@ def _instalar(item: dict, pasta: str | None, downloads: str, apagar: bool, ev, l
         return "Aberto na Microsoft Store"
     if tipo == "comando":
         ev("Instalando...", None)
-        codigo = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", item["comando"]]).returncode
+        codigo = _rodar(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", item["comando"]])
         return "Instalado" if codigo in OK_CODES else f"Terminou com código {codigo}"
     if tipo == "pacote":
         arq = item.get("arquivoLocal") or ""
@@ -277,14 +326,7 @@ def _instalar(item: dict, pasta: str | None, downloads: str, apagar: bool, ev, l
         alvo = pasta or os.path.join(os.environ.get("ProgramFiles", r"C:\Program Files"), item["nome"])
         with zipfile.ZipFile(destino) as z:
             z.extractall(alvo)
-        exe = None
-        for raiz, _, arqs in os.walk(alvo):
-            for a in arqs:
-                if a.lower().endswith(".exe") and item.get("exe", "").lower() in a.lower():
-                    exe = os.path.join(raiz, a)
-                    break
-            if exe:
-                break
+        exe = achar_exe_principal(alvo, item.get("exe", ""))
         if exe:
             _atalhos(item, exe)
         if apagar:
@@ -300,7 +342,7 @@ def _instalar(item: dict, pasta: str | None, downloads: str, apagar: bool, ev, l
         modelo = modelo_ia(sistema.ram_gb())
         ev(f"Baixando o modelo {modelo}...", None)
         exe = os.path.join(pasta or os.path.join(os.environ.get("LOCALAPPDATA", ""), "Programs", "Ollama"), "ollama.exe")
-        subprocess.run([exe if os.path.exists(exe) else "ollama", "pull", modelo])
+        _rodar([exe if os.path.exists(exe) else "ollama", "pull", modelo])
     if apagar:
         try:
             os.remove(destino)

@@ -59,6 +59,16 @@ def pasta_config() -> str:
     return p
 
 
+def log_inst(texto: str):
+    """Registro da instalação de programas: C:\\LightWindows\\instalacao.log (ou a pasta de config)."""
+    pasta = LIGHT_DIR if os.path.isdir(LIGHT_DIR) else pasta_config()
+    try:
+        with open(os.path.join(pasta, "instalacao.log"), "a", encoding="utf-8") as f:
+            f.write(f"{datetime.datetime.now():%d/%m %H:%M:%S} {texto}\n")
+    except OSError:
+        pass
+
+
 def qual_app() -> str:
     if os.environ.get("LIGHTSTUDIO_APP"):
         return os.environ["LIGHTSTUDIO_APP"]
@@ -114,6 +124,12 @@ class Api:
 
     def cancelar(self):
         self._cancelar = True
+        return True
+
+    def parar_tudo(self):
+        """Pausar total: para a fila, corta o download no meio e mata o instalador que estiver rodando."""
+        self._cancelar = True
+        instalador.PARAR.set()
         return True
 
     def _salvo(self):
@@ -533,20 +549,39 @@ class Api:
             mapa.setdefault(p["item"]["id"], p["item"])
             if p["item"].get("arquivoLocal"):
                 mapa[p["item"]["id"]] = p["item"]
+        total = len(cfg.get("itens", []))
+        instalador.PARAR.clear()
+        log_inst(f"===== instalação: {total} programas, pasta base {cfg.get('base') or '(cada um a sua)'} =====")
         for n, p in enumerate(cfg.get("itens", []), 1):
             if self._cancelar:
+                log_inst("parado pela pessoa")
                 break
             item = mapa.get(p["id"])
             if not item:
+                log_inst(f"[{n}/{total}] {p['id']}: não está no catálogo")
                 continue
-            self._ev("inst", id=item["id"], status="Começando...", frac=None, n=n, total=len(cfg["itens"]))
+            self._ev("inst", id=item["id"], status="Começando...", frac=None, n=n, total=total)
+            ultimo = {"st": ""}
+
+            def ev(s, f, i=item["id"], nome=item["nome"]):
+                self._ev("inst", id=i, status=s, frac=f)
+                if s != ultimo["st"]:          # só quando muda a fase (não a cada % do download)
+                    ultimo["st"] = s
+                    if not re.match(r"^Baixando [\d.]+ MB$", s or ""):
+                        log_inst(f"    {nome}: {s}")
+            t0 = time.time()
             try:
-                st = instalador.instalar(item, p.get("pasta"), downloads, cfg.get("apagar", True),
-                                         lambda s, f, i=item["id"]: self._ev("inst", id=i, status=s, frac=f),
-                                         cfg.get("locais"))
+                st = instalador.instalar(item, p.get("pasta"), downloads, cfg.get("apagar", True), ev, cfg.get("locais"))
                 self._ev("inst", id=item["id"], status=st, frac=1, fim=True, ok=not st.startswith("Terminou"))
+                log_inst(f"[{n}/{total}] {item['nome']} ({item['tipo']}): {st} [{time.time() - t0:.0f}s] -> {p.get('pasta') or '-'}")
+            except instalador.Parado:
+                self._ev("inst", id=item["id"], status="Parado (pausar total)", frac=None, fim=True, ok=False)
+                log_inst(f"[{n}/{total}] {item['nome']}: PARADO no meio (pausar total) [{time.time() - t0:.0f}s]")
+                break
             except Exception as e:
                 self._ev("inst", id=item["id"], status=f"Erro: {e}", frac=None, fim=True, ok=False)
+                log_inst(f"[{n}/{total}] {item['nome']} ({item['tipo']}): ERRO {type(e).__name__}: {e} [{time.time() - t0:.0f}s]")
+                log_inst("    " + traceback.format_exc().strip().replace("\n", "\n    "))
         if cfg.get("auto"):
             try:
                 open(os.path.join(LIGHT_DIR, "auto_instalado.flag"), "w").close()

@@ -412,8 +412,14 @@ function pgInstalar() {
     ${blocoGithub()}
     ${filtrosApps()}<div id="grade">${gradeApps()}</div>
     <div class="acao"><div class="resumo"><b>${S.progs.size}</b> marcados · em <b>${esc(S.base || 'pasta padrão')}</b></div><span class="espaco"></span>
-      ${rodando ? '<button class="btn" onclick="api().cancelar()">Parar depois do atual</button>' : ''}
+      ${rodando ? '<button class="btn" onclick="api().cancelar()">Parar depois do atual</button><button class="btn" style="color:#ff6b6b;border-color:#ff6b6b" onclick="pausarTotal()" title="Corta o download no meio e fecha o instalador que estiver rodando">Pausar total</button>' : ''}
       <button class="btn pri" onclick="instalar()" ${S.progs.size && !rodando ? '' : 'disabled'}>Instalar ${S.progs.size || ''}</button></div>`;
+}
+function pausarTotal() {
+  api().parar_tudo();
+  Object.entries(S.instStatus).forEach(([id, st]) => { if (!st.fim) S.instStatus[id] = { ...st, status: 'Parado (pausar total)', fim: true, ok: false }; });
+  toast('Tudo parado. O que estava no meio pode ter ficado pela metade: é só mandar instalar de novo.', 8000);
+  render();
 }
 async function addLocal() { const p = await api().escolher_pasta(''); if (p) { S.locais.push(p); salvar(); verLocais(); render(); } }
 function pastaDe(i) { return i.escolhePasta && S.base ? S.base.replace(/\\$/, '') + '\\' + (i.pasta || i.nome) : null; }
@@ -422,7 +428,7 @@ function instalar() {
   const ordem = ['Drivers e sistema', 'Programação', 'Navegadores', ...ordemCat];
   const itens = D.catalogo.itens.filter(i => S.progs.has(i.id)).sort((a, b) => ordem.indexOf(a.cat) - ordem.indexOf(b.cat));
   itens.forEach(i => S.instStatus[i.id] = { status: 'Na fila', frac: 0 });
-  api().instalar({ itens: itens.map(i => ({ id: i.id, pasta: pastaDe(i) })), locais: S.locais, apagar: true }).then(r => r.ok ? toast('Instalando ' + itens.length + ' programas...') : toast(esc(r.erro)));
+  api().instalar({ itens: itens.map(i => ({ id: i.id, pasta: pastaDe(i) })), locais: S.locais, apagar: true, base: S.base }).then(r => r.ok ? toast('Instalando ' + itens.length + ' programas...') : toast(esc(r.erro)));
   render();
 }
 function abrirDesinstalar() { api().instalados_lista(); S.desinstSel.clear(); modal(`<h2>Desinstalar programas</h2><p class="mut" style="margin:6px 0 12px">Carregando a lista...</p>`); }
